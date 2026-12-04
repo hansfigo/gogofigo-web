@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import TrackList from '../components/TrackList.astro';
+import { getTracks } from '../lib/projects';
+
+const tracks = await getTracks();
+---
+
+<Base title="Music" description="Music by Figo." monolith="tower" seed={17}>
+  <div class="page container">
+    <h1 class="visually-hidden">Music</h1>
+    <TrackList tracks={tracks} />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: calc(var(--nav-height) + var(--space-7));
+  }
+</style>

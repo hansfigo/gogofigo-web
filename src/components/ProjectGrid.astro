@@ -1,0 +1,30 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  projects: Project[];
+  eager?: boolean;
+  heading?: 'h2' | 'h3';
+}
+
+const { projects, eager, heading } = Astro.props;
+---
+
+<ul>
+  {projects.map((p, i) => <ProjectCard project={p} eager={eager && i === 0} heading={heading} />)}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-7) var(--space-6);
+    padding: 0;
+  }
+
+  @media (min-width: 48rem) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

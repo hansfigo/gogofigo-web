@@ -1,0 +1,186 @@
+---
+import type { Track } from '../lib/projects';
+
+interface Props {
+  tracks: Track[];
+}
+
+const { tracks } = Astro.props;
+---
+
+<!-- Audio loads only after Play is pressed. One track plays at a time. -->
+<ul class="tracks" data-tracks>
+  {
+    tracks.map(({ data }) => (
+      <li data-track>
+        <button type="button" aria-label={`Play ${data.title}`} data-title={data.title}>
+          <span class="icon" aria-hidden="true" />
+        </button>
+        <div class="text">
+          <p class="line">
+            <span>{data.title}</span>
+            <span class="meta">{data.year}</span>
+            <span class="meta time" data-time data-length={data.length}>{data.length}</span>
+          </p>
+          <input type="range" min="0" max="1000" value="0" step="1" aria-label={`Position in ${data.title}`} disabled />
+          <p class="error" role="status" data-error />
+        </div>
+        <audio src={data.audio} preload="none" />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tracks {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 36rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  /* Plain square stands in for a cover. */
+  button {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: var(--gray-2);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  button:hover {
+    background: var(--gray-3);
+  }
+
+  .icon {
+    width: 14px;
+    height: 16px;
+    background: var(--fg);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .playing .icon {
+    clip-path: none;
+    background: linear-gradient(90deg, var(--fg) 35%, transparent 35% 65%, var(--fg) 65%);
+  }
+
+  .line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  .time {
+    margin-left: auto;
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input:disabled {
+    cursor: default;
+  }
+
+  input::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--gray-4);
+  }
+
+  input::-moz-range-track {
+    height: 1px;
+    background: var(--gray-4);
+  }
+
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -5px;
+    background: var(--fg);
+  }
+
+  input::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 0;
+    border-radius: 0;
+    background: var(--fg);
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  .error {
+    font-size: var(--text-xs);
+  }
+</style>
+
+<script>
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  function initTracks() {
+    const list = document.querySelector<HTMLElement>('[data-tracks]');
+    if (!list || list.dataset.bound) return;
+    list.dataset.bound = 'true';
+    const audios = [...list.querySelectorAll('audio')];
+
+    for (const row of list.querySelectorAll<HTMLElement>('[data-track]')) {
+      const audio = row.querySelector('audio')!;
+      const button = row.querySelector('button')!;
+      const range = row.querySelector('input')!;
+      const time = row.querySelector<HTMLElement>('[data-time]')!;
+      const error = row.querySelector<HTMLElement>('[data-error]')!;
+
+      const paint = () => {
+        row.classList.toggle('playing', !audio.paused);
+        button.setAttribute('aria-label', `${audio.paused ? 'Play' : 'Pause'} ${button.dataset.title}`);
+      };
+      button.addEventListener('click', () => {
+        if (!audio.paused) return audio.pause();
+        for (const other of audios) if (other !== audio) other.pause();
+        error.textContent = '';
+        audio.play().catch((e: Error) => {
+          if (e.name !== 'AbortError') error.textContent = 'This track could not play. Please try again.';
+        });
+      });
+      audio.addEventListener('play', paint);
+      audio.addEventListener('pause', paint);
+      audio.addEventListener('loadedmetadata', () => (range.disabled = false));
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.duration) return;
+        range.value = String((audio.currentTime / audio.duration) * 1000);
+        range.setAttribute('aria-valuetext', clock(audio.currentTime));
+        time.textContent = `${clock(audio.currentTime)} / ${time.dataset.length}`;
+      });
+      range.addEventListener('input', () => {
+        if (audio.duration) audio.currentTime = (Number(range.value) / 1000) * audio.duration;
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initTracks);
+  document.addEventListener('astro:before-swap', () => document.querySelectorAll('audio').forEach((a) => a.pause()));
+</script>

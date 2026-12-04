@@ -8,6 +8,18 @@ media:
     output: /src/assets/works
     rename: safe
     extensions: [jpg, jpeg, png, webp]
+  - name: projects
+    label: Software images
+    input: src/assets/projects
+    output: /src/assets/projects
+    rename: safe
+    extensions: [jpg, jpeg, png, webp]
+  - name: music
+    label: Music files
+    input: public/music
+    output: /music
+    rename: safe
+    extensions: [mp3]
 
 content:
   - name: works
@@ -77,6 +89,61 @@ content:
         label: Notes
         type: text
         hidden: true
+
+  - name: projects
+    label: Software
+    type: collection
+    path: src/content/projects
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, year, summary]
+      primary: title
+      sort: order
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: year, label: Year, type: string, required: true }
+      - { name: summary, label: Summary, type: string, required: true, description: One short line. }
+      - { name: role, label: Role, type: string }
+      - { name: team, label: Team, type: string }
+      - { name: stack, label: Tools used, type: string }
+      - { name: result, label: Result, type: string }
+      - { name: order, label: Order, type: number, description: Lower numbers show first. }
+      - name: links
+        label: Links
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Name, type: string, required: true }
+          - { name: href, label: Link, type: string, required: true }
+      - name: images
+        label: Images
+        type: object
+        list: true
+        required: true
+        description: The first image is the cover.
+        fields:
+          - { name: image, label: Image, type: image, required: true, options: { media: projects } }
+          - { name: alt, label: Alt text, type: text, required: true }
+      - { name: body, label: Story, type: text, required: true }
+
+  - name: tracks
+    label: Music
+    type: collection
+    path: src/content/tracks
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, year, length]
+      primary: title
+      sort: order
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: year, label: Year, type: number, required: true }
+      - { name: length, label: Length, type: string, required: true, description: "For example 1:54" }
+      - { name: audio, label: MP3 file, type: file, required: true, options: { media: music } }
+      - { name: order, label: Order, type: number }
+      - { name: body, label: Notes, type: text, hidden: true }
 
   - name: events
     label: Events

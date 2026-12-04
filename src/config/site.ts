@@ -20,18 +20,19 @@ export const site = {
   name: 'gogofigo',
   tagline: settings.tagline,
   description:
-    'gogofigo is Figo, an illustrator and acrylic painter. Digital illustration and acrylic paintings.',
+    'gogofigo is Figo, a software engineer who also makes art and music.',
   url: 'https://hellogogofigo.com',
   locale: 'en',
-  email: settings.email, // TODO in settings.json
+  email: settings.email,
   // Cloudflare Web Analytics beacon token. Leave empty to disable.
   analyticsToken: '', // TODO
 } as const;
 
 export const nav = [
-  { label: 'Work', href: '/' },
+  { label: 'Software', href: '/software' },
+  { label: 'Art', href: '/art' },
+  { label: 'Music', href: '/music' },
   { label: 'Info', href: '/info' },
-  { label: 'Commission', href: '/commission' },
 ] as const;
 
 export const socials: SocialLink[] = settings.socials.filter((s) => s.label && s.href);

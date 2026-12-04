@@ -38,4 +38,34 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { works, events };
+const projects = defineCollection({
+  // One file per software project. The file name is the URL: /software/<slug>.
+  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      year: z.coerce.string(),
+      summary: z.string(),
+      role: optional(z.string()),
+      team: optional(z.string()),
+      stack: optional(z.string()),
+      result: optional(z.string()),
+      order: optional(z.coerce.number()),
+      links: z.preprocess((v) => v || [], z.array(z.object({ label: z.string(), href: z.url() }))),
+      images: z.array(z.object({ image: image(), alt: z.string().min(1, 'Alt text is required') })).min(1),
+    }),
+});
+
+const tracks = defineCollection({
+  // Audio files live in public/music/.
+  loader: glob({ pattern: '*.md', base: './src/content/tracks' }),
+  schema: z.object({
+    title: z.string(),
+    year: z.coerce.number().int(),
+    length: z.coerce.string(),
+    audio: z.string().startsWith('/'),
+    order: optional(z.coerce.number()),
+  }),
+});
+
+export const collections = { works, events, projects, tracks };

@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+---
+
+<Base title="Software" description="Software projects by Figo." image={projects[0]?.data.images[0]?.image} monolith="skyline">
+  <div class="page container">
+    <h1 class="visually-hidden">Software</h1>
+    <ProjectGrid projects={projects} eager />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: calc(var(--nav-height) + var(--space-7));
+  }
+</style>

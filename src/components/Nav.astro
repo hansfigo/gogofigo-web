@@ -3,7 +3,7 @@ import { nav, site, socials, commission } from '../config/site';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) =>
-  href === '/' ? path === '/' || path.startsWith('/work') : path === href || path.startsWith(`${href}/`);
+  path === href || path.startsWith(`${href}/`) || (href === '/art' && (path.startsWith('/work/') || path === '/commission'));
 ---
 
 <!--
@@ -25,7 +25,7 @@ const isActive = (href: string) =>
           <li>
             <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
               {item.label}
-              {item.href === '/commission' && commission.open && <span class="dot" aria-label="(open)" />}
+              {item.href === '/art' && commission.open && <span class="dot" aria-label="(commissions open)" />}
             </a>
           </li>
         ))
@@ -95,7 +95,7 @@ const isActive = (href: string) =>
 
   .links {
     display: flex;
-    gap: var(--space-5);
+    gap: var(--space-4);
     list-style: none;
     padding: 0;
   }

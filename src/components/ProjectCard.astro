@@ -1,0 +1,83 @@
+---
+import { Picture } from 'astro:assets';
+import { projectUrl, type Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  heading?: 'h2' | 'h3';
+}
+
+const { project, eager = false, heading: Heading = 'h2' } = Astro.props;
+const { title, year, summary, images } = project.data;
+const cover = images[0]!;
+---
+
+<li class:list={{ wide: cover.image.width / cover.image.height > 1.7 }}>
+  <a href={projectUrl(project)}>
+    <Picture
+      src={cover.image}
+      alt={cover.alt}
+      widths={[400, 640, 960].filter((w) => w <= cover.image.width)}
+      sizes="(min-width: 48rem) 26vw, 100vw"
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      loading={eager ? 'eager' : 'lazy'}
+    />
+    <div class="line"><Heading>{title}</Heading><span class="year">{year}</span></div>
+    <p class="summary">{summary}</p>
+  </a>
+</li>
+
+<style>
+  li {
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    text-decoration: none;
+  }
+
+  a :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: top;
+    background: #fff;
+  }
+
+  .wide a :global(img) {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+  }
+
+  .line :global(h2),
+  .line :global(h3) {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  a:hover :global(:is(h2, h3)) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .year {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  .summary {
+    font-size: var(--text-sm);
+    color: var(--gray-5);
+  }
+</style>

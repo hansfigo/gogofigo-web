@@ -7,7 +7,9 @@ const { upcoming } = await getEvents();
 const nextEvent = upcoming[0];
 
 const links = [
-  { label: 'Work', detail: '', href: '/', external: false },
+  { label: 'Software', detail: '', href: '/software', external: false },
+  { label: 'Art', detail: '', href: '/art', external: false },
+  { label: 'Music', detail: '', href: '/music', external: false },
   {
     label: 'Commission',
     detail: commission.open ? 'Open' : 'Closed',
@@ -22,7 +24,7 @@ const links = [
 ];
 ---
 
-<Base title="Links" description="All gogofigo links in one place: gallery, commissions, events and socials.">
+<Base title="Links" description="All gogofigo links in one place: software, art, music, commissions and socials.">
   <section class="links container">
     <h1 class="links-name">{site.name}</h1>
 
