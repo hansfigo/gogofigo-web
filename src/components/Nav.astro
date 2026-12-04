@@ -1,30 +1,42 @@
 ---
-import { nav, site, socials, commission } from '../config/site';
+import { nav, commission } from '../config/site';
 
+// Terminal-style header, the same on phones and desktop:
+//   ~/art/saint-maple                      1 software  2 art  3 music  4 info
+// The path is a breadcrumb (`~` is home). No blinking cursor here: it would suggest you can type. Keys 1–4 open the menu items.
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) =>
   path === href || path.startsWith(`${href}/`) || (href === '/art' && (path.startsWith('/work/') || path === '/commission'));
+
+// Works live at /work/<slug> but belong to Art, so the path reads ~/art/<slug>.
+const parts = path.split('/').filter(Boolean);
+if (parts[0] === 'work') parts[0] = 'art';
+const crumbs = parts.map((label, i) => ({
+  label,
+  href: i < parts.length - 1 ? `/${parts.slice(0, i + 1).join('/')}` : undefined,
+}));
 ---
 
-<!--
-  Phone: a plain line of text at the top that scrolls away with the page.
-  Desktop: a quiet fixed column on the left, like a gallery wall label.
--->
-<header class="nav">
-  <div class="top">
-    <a href="/" class="wordmark" aria-label={`${site.name}, home`}>
-      <span class="glyph" aria-hidden="true"><i></i><i></i><i></i></span>{site.name}
-    </a>
-    <p class="tagline">{site.tagline}</p>
-  </div>
+<header class="nav container">
+  <p class="path">
+    <a href="/" aria-label="Home" aria-current={path === '/' ? 'page' : undefined}>~</a>{
+      crumbs.map((c) => (
+        <>
+          <span aria-hidden="true">/</span>
+          {c.href ? <a href={c.href}>{c.label}</a> : <span class="here">{c.label}</span>}
+        </>
+      ))
+    }
+  </p>
 
   <nav aria-label="Main">
     <ul class="links">
       {
-        nav.map((item) => (
+        nav.map((item, i) => (
           <li>
-            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-              {item.label}
+            <a href={item.href} data-key={i + 1} aria-current={isActive(item.href) ? 'page' : undefined}>
+              <span class="key" aria-hidden="true">{i + 1}</span>
+              {item.label.toLowerCase()}
               {item.href === '/art' && commission.open && <span class="dot" aria-label="(commissions open)" />}
             </a>
           </li>
@@ -32,70 +44,55 @@ const isActive = (href: string) =>
       }
     </ul>
   </nav>
-
-  <div class="side-foot">
-    <ul>
-      {
-        socials.map((s) => (
-          <li>
-            <a href={s.href} rel="me noopener" target="_blank">
-              {s.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p>© {new Date().getFullYear()}</p>
-  </div>
 </header>
 
 <style>
   .nav {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 50;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    height: var(--nav-height);
-    padding-inline: var(--gutter);
+    gap: 0 var(--space-6);
+    padding-top: var(--space-4);
+    font-size: var(--text-sm);
   }
 
-  .wordmark {
+  .path {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gray-5);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .path a {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    font-weight: 600;
-    font-size: var(--text-sm);
-    letter-spacing: -0.01em;
+    min-height: 44px;
     text-decoration: none;
   }
 
-  /* Three stacked blocks: a tiny monolith as the mark. */
-  .glyph {
-    display: grid;
-    grid-template-columns: repeat(2, 5px);
-    grid-template-rows: repeat(2, 5px);
-    gap: 1px;
+  .path a:first-child {
+    padding-right: 2px;
+    color: var(--fg);
   }
 
-  .glyph i {
-    background: currentColor;
+  .path a:hover {
+    color: var(--fg);
+    text-decoration: underline;
   }
 
-  .glyph i:first-child {
-    grid-row: 1 / span 2;
-  }
-
-  .tagline,
-  .side-foot {
-    display: none;
+  .here {
+    color: var(--fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .links {
     display: flex;
-    gap: var(--space-4);
+    gap: var(--space-1);
+    margin-right: calc(var(--space-2) * -1);
     list-style: none;
     padding: 0;
   }
@@ -104,104 +101,71 @@ const isActive = (href: string) =>
     position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 0.45em;
     min-height: 44px;
-    font-size: var(--text-sm);
+    padding-inline: var(--space-2);
     color: var(--gray-5);
     text-decoration: none;
-    transition: color var(--dur-fast) var(--ease-out);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
   }
 
-  .links a:hover,
-  .links a[aria-current='page'] {
+  .key {
+    color: var(--gray-4);
+  }
+
+  .links a:hover {
     color: var(--fg);
   }
 
-  /* NieR-style cursor: a small square that slides in beside the current item. */
-  .links a::before {
-    content: '';
-    position: absolute;
-    left: -0.8rem;
-    top: 50%;
-    width: 5px;
-    height: 5px;
-    margin-top: -2.5px;
-    background: currentColor;
-    transform: scale(0);
-    transition: transform var(--dur-fast) var(--ease-out);
+  /* Current page: solid block, like the cursor bar in the lists. */
+  .links a[aria-current='page'] {
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  .links a[aria-current='page']::before {
-    transform: scale(1);
+  .links a[aria-current='page'] .key {
+    color: inherit;
+    opacity: 0.6;
   }
 
   .dot {
     position: absolute;
-    top: 0.85rem;
-    right: -0.6rem;
-    width: 5px;
-    height: 5px;
-    background: var(--accent);
+    top: 0.6rem;
+    right: 0;
+    width: 4px;
+    height: 4px;
+    background: currentColor;
   }
 
-  @media (min-width: 64rem) {
-    .nav {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: var(--side-width);
-      height: auto;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: var(--space-8);
-      padding: var(--space-8) var(--space-6) var(--space-6) var(--gutter);
-    }
-
-    .tagline {
-      display: block;
-      margin-top: var(--space-1);
-      font-size: var(--text-xs);
-      color: var(--gray-5);
+  /* Phones: path on the first line, menu on the second, spread across the width. */
+  @media (max-width: 40rem) {
+    .nav nav {
+      width: 100%;
     }
 
     .links {
-      flex-direction: column;
-      gap: 0;
+      justify-content: space-between;
+      margin-inline: calc(var(--space-2) * -1);
     }
 
     .links a {
-      min-height: 0;
-      padding-block: var(--space-1);
-    }
-
-    .dot {
-      top: 0.55rem;
-    }
-
-    .links a:hover::before {
-      transform: scale(1);
-    }
-
-    .side-foot {
-      display: grid;
-      gap: var(--space-3);
-      margin-top: auto;
-      font-size: var(--text-xs);
-      color: var(--gray-5);
-    }
-
-    .side-foot ul {
-      list-style: none;
-      padding: 0;
-    }
-
-    .side-foot a {
-      display: inline-block;
-      padding-block: 2px;
-      text-decoration: none;
-    }
-
-    .side-foot a:hover {
-      color: var(--fg);
+      font-size: 0.8125rem;
     }
   }
 </style>
+
+<script>
+  // Keys 1–4 open the menu items, like a game menu. Ignored while typing or with modifier keys.
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const link = document.querySelector<HTMLAnchorElement>(`.nav [data-key="${e.key}"]`);
+    if (link) {
+      e.preventDefault();
+      link.click();
+    }
+  });
+</script>

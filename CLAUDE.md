@@ -35,8 +35,11 @@ src/
   lib/projects.ts       getProjects(), getTracks(), projectUrl()
   lib/events.ts         getEvents() → { upcoming, past }, formatEventDate()
   layouts/Base.astro    <head>, SEO, nav, footer, client router, page transition
-  components/           CubeField, Nav, Footer, Seo, WorkImage, WorkCard, WorkGrid,
-                        GalleryFilter, Lightbox, Placeholder, ProjectCard, ProjectGrid, TrackList
+  components/           TermList (terminal list), Nav, Footer, Seo, WorkImage, TrackList, GalleryFilter,
+                        Placeholder. Unused since the terminal design: CubeField, Monolith, WorkCard,
+                        WorkGrid, Lightbox, ProjectCard, ProjectGrid
+  lib/rows.ts           turns works, projects and tracks into TermList rows
+  pages/dither/         black-and-white thumbnails of works, made at build time
   scripts/motion.ts     GSAP setup, shared easing, reduced-motion check
   scripts/reveal.ts     square-tile reveal for work images (imported by WorkGrid)
   styles/tokens.css     design tokens + @font-face
@@ -50,23 +53,28 @@ public/_headers         Cloudflare caching headers
 
 ## Design tokens (src/styles/tokens.css)
 
-Concept: monochrome "white box" artist portfolio. Quiet off-white room, art is the only focus, almost no text.
-Figo's feedback (2026-10-11): the first version felt like a company profile. Keep copy to a minimum:
-no section headings, no CTA blocks, no uppercase label clutter. Captions are tiny (title + year).
-Navigation: on desktop a fixed left column (wordmark, tagline, Software/Art/Music/Info, socials at the bottom),
-no bar, blur or border. On phones a plain text line at the top that scrolls away.
-NieR-style accents (Figo, 2026-10-11): neutral off-white palette, square corners everywhere, a small
-square as the only UI marker (current nav item, active filter, commission status), white block
-"monolith" SVG decorations (components/Monolith.astro: tower on Info/Commission/404 desktop,
-skyline on phones and at the end of Home), images revealed by a grid of shrinking squares, and a few
-faint cubes floating in the background (components/CubeField.astro, fixed layer, scroll parallax in
-vanilla JS, 3 on phones / 7 on desktop). Keep them faint and few; they must never compete with the art.
-Home introduces Figo: software first, then art, then music. `/art` is an editorial grid where works drift between columns with lots of air.
+Concept (branch `terminal-ui`, Figo 2026-12-04): a game-like "terminal" menu. Black screen, pale blue
+monospace text, faint scanlines and dark edges (`body::after` in global.css). The old white-box design
+(cubes, monoliths, photo grids) is kept on branch `software-art-music`.
+Keep copy to a minimum: no CTA blocks, no marketing text. Captions are tiny (title + year).
+Navigation (Figo 2026-12-04: no sidebar, no logo): one column on every screen. The header is a terminal
+path like `~/art/saint-maple` (`~` links home; no cursor there, it would look typeable), and a numbered menu
+`1 software 2 art 3 music 4 info`; the current page is a solid block. Keys 1–4 open the menu items.
+Phones put the path and the menu on two lines. Socials sit in the footer.
+Lists (Home, /art, /software) use components/TermList.astro: rows are links; the hovered or focused row
+turns into a solid bar like a game-menu cursor; ↑ ↓ move between rows; Home has a Find box that filters rows; it has the only blinking block cursor on the site, because it is the only place you can type.
+Photos: lists show only a small dithered black-and-white thumbnail (pages/dither/[slug].png.ts, made with
+sharp at build time, 96px, pale blue pixels on transparent). Full colour appears only on a work's own page.
+Home introduces Figo: software first, then art, then music. Above the name, a boot line
+`> boot figo.sys ........ ok` fills its dots in about half a second, once per visit (sessionStorage). It is
+decorative and never hides content; it is not a loading screen (still no intro loader).
+Beside the name sits a 3D smiley ball in dithered dots (components/Smiley.astro, canvas, no library):
+it turns its head slowly, can be dragged, runs at 30fps, pauses off screen, and is a still frame under
+reduced motion.
 
-- **Color (light / dark):** strictly monochrome, neutral grays with no blue tint (Figo, 2026-10-11: the cool tint and indigo clashed with the warm art). `--bg` #f4f4f2 / #0d0d0c (never pure white/black), `--fg` #141413 / #ededea, grays `--gray-1…6`, `--hairline` for 1px UI lines.
-- **Accent:** `--accent` is `--fg`. No colour in the UI; the art is the only colour on the page.
-- **Dark mode** follows the system (`prefers-color-scheme`). No toggle.
-- **Type:** Geist for everything; headings 650–700 weight with tight tracking (`--tracking-tight`). Body 15px, line-height 1.6. Geist Mono via `.label` for metadata (year, medium, size) and small labels: 11px, uppercase, wide tracking.
+- **Color:** always dark, no light mode. `--bg` #05080b, `--fg` #b9dcf2, `--gray-5` #7397ae for secondary text, `--hairline` for 1px UI lines.
+- **Accent:** `--accent` is `--fg`. No other colour in the UI; the art is the only colour, on detail pages.
+- **Type:** Geist Mono for everything (`--font-sans` points to it). Headings weight 500. Body 15px.
 - **Spacing:** 4px scale `--space-1…10`; `--section-gap` between page sections; `--gutter` page side padding.
 - **Rules:** images have no border, no shadow, no radius. Hairlines only on UI (nav, dividers). No busy gradients, stacked shadow cards or decorative icons.
 
@@ -75,7 +83,7 @@ Home introduces Figo: software first, then art, then music. `/art` is an editori
 - Motion serves the art: subtle, fast, calm. Art never waits for an animation.
 - Animate only `transform`, `opacity`, `clip-path`. The tile reveal scales background-coloured squares to 0. Never animate `filter: blur` on images.
 - Easing: `--ease-out` cubic-bezier(0.22, 1, 0.36, 1) / GSAP `expo.out` or `power3.out`. No bounce or elastic.
-- GSAP is imported only by `WorkGrid` (reveal). Pages without a grid ship no GSAP.
+- GSAP is imported only by `WorkGrid` (reveal), which the terminal design no longer uses, so no page ships GSAP now.
 - Images already in the viewport on load, and any `eager` image, are never hidden for a reveal.
 - Gallery hover (zoom 1.015 + caption rising) is CSS, only under `(hover: hover) and (pointer: fine)`.
 - `prefers-reduced-motion: reduce` disables everything: scripts bail early, CSS transitions and view transitions are off.

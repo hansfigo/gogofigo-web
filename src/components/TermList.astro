@@ -1,0 +1,341 @@
+---
+// Terminal-style list: groups of rows, each row a link. Optional Find box filters rows as you type.
+// Keyboard: ↑ ↓ move between rows, Enter opens (a normal link).
+export type TermRow = {
+  title: string;
+  href: string;
+  meta?: string;
+  /** Dithered black-and-white thumbnail (see pages/dither). */
+  thumb?: string;
+  /** Used by the medium filter on /art. */
+  medium?: string;
+};
+
+export type TermGroup = { label: string; href?: string; rows: TermRow[] };
+
+interface Props {
+  groups: TermGroup[];
+  find?: boolean;
+  /** Bigger thumbnails, for /art. */
+  large?: boolean;
+  /** Read the first thumbnails eagerly (top of the page). */
+  eager?: boolean;
+}
+
+const { groups, find = false, large = false, eager = false } = Astro.props;
+const single = groups.length === 1;
+let n = 0;
+---
+
+<div class:list={['term', { large, single }]} data-term>
+  {
+    find && (
+      <div class="find">
+        <label for="term-find">Find</label>
+        <span class="field">
+          <input id="term-find" type="search" autocomplete="off" spellcheck="false" data-term-find />
+          <span class="cursor" aria-hidden="true" data-term-cursor />
+        </span>
+      </div>
+    )
+  }
+  {
+    groups.map((g) => (
+      <section class="group" data-term-group aria-label={single ? undefined : g.label}>
+        {!single && (
+          <h2 class="cat">
+            {g.href ? <a href={g.href}>{g.label}</a> : g.label}
+            <span class="count" aria-hidden="true">[{String(g.rows.length).padStart(2, '0')}]</span>
+          </h2>
+        )}
+        <ul>
+          {g.rows.map((r) => (
+            <li
+              data-medium={r.medium}
+              data-text={[r.title, r.meta, r.medium, g.label].filter(Boolean).join(' ').toLowerCase()}
+              style={`--n:${n++}`}
+            >
+              <a href={r.href} class:list={['row', { 'has-thumb': r.thumb }]}>
+                {r.thumb && (
+                  <span class="thumb">
+                    <img src={r.thumb} alt="" width="96" height="96" loading={eager && n <= 6 ? 'eager' : 'lazy'} decoding="async" />
+                  </span>
+                )}
+                <span class="title">{r.title}</span>
+                {r.meta && <span class="meta">{r.meta}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+  <p class="none" role="status" data-term-none hidden>No match.</p>
+</div>
+
+<style>
+  .term {
+    display: grid;
+    gap: var(--space-5);
+    max-width: 56rem;
+  }
+
+  .find {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    max-width: 32rem;
+    color: var(--gray-5);
+  }
+
+  .find label::after {
+    content: ' >';
+  }
+
+  /* The one blinking cursor on the site sits where you can really type. */
+  .field {
+    position: relative;
+    flex: 1;
+    display: flex;
+  }
+
+  .cursor {
+    position: absolute;
+    left: calc(var(--at, 0) * 1ch);
+    top: 50%;
+    width: 1ch;
+    height: 1.2em;
+    margin-top: -0.6em;
+    background: var(--fg);
+    font-size: 1rem;
+    pointer-events: none;
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* The block replaces the thin caret once the script is running. */
+  .field.block input {
+    caret-color: transparent;
+  }
+
+  .field:not(.block) .cursor {
+    display: none;
+  }
+
+  .find input {
+    flex: 1;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--gray-4);
+    border-radius: 0;
+    color: var(--fg);
+    font-size: 1rem; /* 16px: no zoom on iPhone */
+    caret-color: var(--fg);
+    outline: none;
+  }
+
+  .find input:focus-visible {
+    border-bottom-color: var(--fg);
+  }
+
+  .find input::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+
+  .cat {
+    display: flex;
+    gap: var(--space-2);
+    padding: 0 var(--space-3) var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--gray-5);
+  }
+
+  .cat a {
+    text-decoration: none;
+  }
+
+  .cat a:hover {
+    color: var(--fg);
+  }
+
+  .count {
+    color: var(--gray-4);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  li {
+    animation: row-in var(--dur-base) var(--ease-out) backwards;
+    animation-delay: calc(min(var(--n), 20) * 24ms);
+  }
+
+  @keyframes row-in {
+    from {
+      transform: translateX(-8px);
+    }
+  }
+
+  /* Selected row: the whole line turns into a solid bar, like a game menu cursor. */
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    min-height: 44px;
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-6);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .single .row {
+    padding-left: var(--space-3);
+  }
+
+  .row:hover,
+  .row:focus-visible {
+    background: var(--fg);
+    color: var(--bg);
+    outline: none;
+  }
+
+  .title {
+    flex: 1;
+  }
+
+  .meta {
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .row:hover .meta,
+  .row:focus-visible .meta {
+    color: inherit;
+  }
+
+  /* The thumbnail keeps its black box, so it stays visible on the selected (light) row. */
+  .thumb {
+    flex: none;
+    display: block;
+    width: 48px;
+    height: 48px;
+    background: var(--bg);
+    outline: 1px solid var(--hairline);
+  }
+
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .has-thumb {
+    padding-block: var(--space-2);
+  }
+
+  /* Phones: title and meta stack beside the thumbnail. */
+  @media (max-width: 40rem) {
+    .has-thumb {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      row-gap: 0;
+    }
+
+    .has-thumb .thumb {
+      grid-row: 1 / span 2;
+    }
+
+    .has-thumb .meta {
+      text-align: left;
+      white-space: normal;
+    }
+
+    .row {
+      padding-left: var(--space-5);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .large .thumb {
+      width: 96px;
+      height: 96px;
+    }
+  }
+
+  .none {
+    padding-inline: var(--space-3);
+    color: var(--gray-5);
+  }
+</style>
+
+<script>
+  function initTerm() {
+    for (const term of document.querySelectorAll<HTMLElement>('[data-term]')) {
+      if (term.dataset.bound) continue;
+      term.dataset.bound = 'true';
+
+      const visibleRows = () => [...term.querySelectorAll<HTMLAnchorElement>('li:not([hidden]) .row')].filter((a) => a.offsetParent);
+
+      term.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const rows = visibleRows();
+        if (!rows.length) return;
+        const i = rows.indexOf(document.activeElement as HTMLAnchorElement);
+        const next = e.key === 'ArrowDown' ? (i < 0 ? 0 : Math.min(i + 1, rows.length - 1)) : i - 1;
+        if (next < 0) {
+          const find = term.querySelector<HTMLInputElement>('[data-term-find]');
+          if (find) {
+            e.preventDefault();
+            find.focus();
+          }
+          return;
+        }
+        e.preventDefault();
+        rows[next]!.focus();
+        rows[next]!.scrollIntoView({ block: 'nearest' });
+      });
+
+      const find = term.querySelector<HTMLInputElement>('[data-term-find]');
+      const cursor = term.querySelector<HTMLElement>('[data-term-cursor]');
+      if (find && cursor) {
+        // Monospace text: the cursor sits at (caret position) × 1ch. Stops at the box's right edge.
+        const max = () => Math.max(0, Math.floor(find.clientWidth / cursor.offsetWidth) - 1);
+        const place = () => cursor.style.setProperty('--at', String(Math.min(find.selectionStart ?? find.value.length, max())));
+        for (const ev of ['input', 'keyup', 'click', 'select', 'focus']) find.addEventListener(ev, place);
+        cursor.parentElement!.classList.add('block');
+        place();
+      }
+      const none = term.querySelector<HTMLElement>('[data-term-none]')!;
+      find?.addEventListener('input', () => {
+        const q = find.value.trim().toLowerCase();
+        let any = false;
+        for (const group of term.querySelectorAll<HTMLElement>('[data-term-group]')) {
+          let shown = 0;
+          for (const li of group.querySelectorAll<HTMLElement>('li')) {
+            li.hidden = !!q && !li.dataset.text!.includes(q);
+            if (!li.hidden) shown++;
+          }
+          group.hidden = shown === 0;
+          any ||= shown > 0;
+        }
+        none.hidden = any;
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', initTerm);
+</script>

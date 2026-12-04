@@ -1,20 +1,21 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ProjectGrid from '../../components/ProjectGrid.astro';
+import TermList from '../../components/TermList.astro';
 import { getProjects } from '../../lib/projects';
+import { projectRows } from '../../lib/rows';
 
 const projects = await getProjects();
 ---
 
-<Base title="Software" description="Software projects by Figo." image={projects[0]?.data.images[0]?.image} monolith="skyline">
+<Base title="Software" description="Software projects by Figo." image={projects[0]?.data.images[0]?.image}>
   <div class="page container">
     <h1 class="visually-hidden">Software</h1>
-    <ProjectGrid projects={projects} eager />
+    <TermList groups={[{ label: 'Software', rows: projectRows(projects) }]} />
   </div>
 </Base>
 
 <style>
   .page {
-    padding-top: calc(var(--nav-height) + var(--space-7));
+    padding-top: calc(var(--nav-height) + var(--space-6));
   }
 </style>

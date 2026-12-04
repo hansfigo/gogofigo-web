@@ -11,8 +11,8 @@ const { tracks } = Astro.props;
 <!-- Audio loads only after Play is pressed. One track plays at a time. -->
 <ul class="tracks" data-tracks>
   {
-    tracks.map(({ data }) => (
-      <li data-track>
+    tracks.map(({ id, data }) => (
+      <li data-track id={id}>
         <button type="button" aria-label={`Play ${data.title}`} data-title={data.title}>
           <span class="icon" aria-hidden="true" />
         </button>
@@ -41,10 +41,16 @@ const { tracks } = Astro.props;
   }
 
   li {
+    scroll-margin-top: var(--space-8);
     display: grid;
     grid-template-columns: 4.5rem minmax(0, 1fr);
     align-items: center;
     gap: var(--space-4);
+  }
+
+  /* Opened from a link on Home (/music#slug): the play square lights up. */
+  li:target button {
+    outline: 1px solid var(--fg);
   }
 
   /* Plain square stands in for a cover. */

@@ -4,8 +4,6 @@ import { ClientRouter } from 'astro:transitions';
 import Seo from '../components/Seo.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import CubeField from '../components/CubeField.astro';
-import Monolith from '../components/Monolith.astro';
 import { site } from '../config/site';
 import '../styles/global.css';
 
@@ -16,12 +14,9 @@ interface Props {
   imageAlt?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
-  /** Decorative white block architecture. 'tower' also draws a skyline on phones. */
-  monolith?: 'tower' | 'skyline';
-  seed?: number;
 }
 
-const { monolith, seed = 7, ...props } = Astro.props;
+const props = Astro.props;
 
 // Page transition: old content fades into the background, new content rises in softly.
 const pageFade = {
@@ -41,11 +36,10 @@ const pageFade = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f4f5f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#05080b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <Seo {...props} />
     <ClientRouter fallback="swap" />
     {
@@ -61,12 +55,9 @@ const pageFade = {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <CubeField />
     <Nav />
     <main id="main" transition:animate={pageFade}>
       <slot />
-      {monolith === 'tower' && <Monolith kind="tower" seed={seed} class="deco-tower" />}
-      {monolith && <Monolith kind="skyline" seed={seed + 3} class:list={['deco-skyline', { 'phone-only': monolith === 'tower' }]} />}
     </main>
     <Footer />
   </body>

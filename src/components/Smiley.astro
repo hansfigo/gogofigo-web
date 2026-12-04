@@ -1,0 +1,160 @@
+---
+// A 3D smiley ball drawn in dithered dots (the same dot style as the work thumbnails).
+// It turns its head slowly left and right; drag to turn it. Decorative only.
+// Runs at 30fps, pauses off screen and when the tab is hidden, and is a still frame under reduced motion.
+const SIZE = 112; // canvas pixels; shown at 112 CSS px so each dot is crisp on 2x screens
+---
+
+<canvas class="smiley" width={SIZE} height={SIZE} aria-hidden="true" data-smiley></canvas>
+
+<style>
+  .smiley {
+    flex: none;
+    width: 112px;
+    height: 112px;
+    image-rendering: pixelated;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .smiley:active {
+    cursor: grabbing;
+  }
+
+  @media (max-width: 40rem) {
+    .smiley {
+      width: 84px;
+      height: 84px;
+    }
+  }
+</style>
+
+<script>
+  const INK = [185, 220, 242]; // --fg
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const LIGHT = (() => {
+    const v = [-0.35, 0.65, -0.7];
+    const m = Math.hypot(...v);
+    return v.map((x) => x / m) as [number, number, number];
+  })();
+
+  // Points on a unit sphere, with the face painted on the front (−z): two oval eyes and a smile.
+  // Built once; each frame only rotates them.
+  const POINTS = (() => {
+    const face = (x: number, y: number, z: number) => {
+      if (z > -0.15) return false;
+      for (const ex of [-0.3, 0.3]) if (((x - ex) / 0.12) ** 2 + ((y - 0.3) / 0.19) ** 2 < 1) return true;
+      const r = Math.hypot(x, y - 0.12);
+      return y < -0.02 && Math.abs(r - 0.58) < 0.055 && Math.abs(x) < 0.5;
+    };
+    const out: number[] = [];
+    const d = 0.016;
+    for (let t = 0; t <= Math.PI; t += d) {
+      const st = Math.sin(t);
+      const ct = Math.cos(t);
+      const dp = d / Math.max(st, 0.05);
+      for (let p = 0; p < Math.PI * 2; p += dp) {
+        const x = st * Math.cos(p);
+        const z = st * Math.sin(p);
+        out.push(x, ct, z, face(x, ct, z) ? 1 : 0);
+      }
+    }
+    return new Float32Array(out);
+  })();
+
+  function drawFrame(ctx: CanvasRenderingContext2D, img: ImageData, A: number, B: number) {
+    const W = img.width;
+    const H = img.height;
+    const R = 1.6;
+    const dist = R * 2.5;
+    const K = W * 0.45 * (dist - R) / R;
+    const lum = new Float32Array(W * H).fill(-1);
+    const zb = new Float32Array(W * H);
+    const cA = Math.cos(A), sA = Math.sin(A), cB = Math.cos(B), sB = Math.sin(B);
+
+    for (let k = 0; k < POINTS.length; k += 4) {
+      const x = POINTS[k]!, y = POINTS[k + 1]!, z = POINTS[k + 2]!;
+      // rotate around X by A, then around Y by B (on the unit sphere the normal is the point itself)
+      const y1 = y * cA - z * sA;
+      const z1 = y * sA + z * cA;
+      const x2 = x * cB + z1 * sB;
+      const z2 = -x * sB + z1 * cB;
+      const ooz = 1 / (z2 * R + dist);
+      const px = Math.round(W / 2 + K * ooz * x2 * R);
+      const py = Math.round(H / 2 - K * ooz * y1 * R);
+      if (px < 0 || py < 0 || px >= W || py >= H) continue;
+      const i = py * W + px;
+      if (ooz <= zb[i]!) continue;
+      zb[i] = ooz;
+      lum[i] = POINTS[k + 3] ? -0.5 : Math.max(0, x2 * LIGHT[0] + y1 * LIGHT[1] + z2 * LIGHT[2]);
+    }
+
+    const data = img.data;
+    data.fill(0);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const l = lum[i]!;
+        if (l < 0) continue;
+        if (0.1 + l * 0.72 > (BAYER[(y % 4) * 4 + (x % 4)]! + 0.5) / 16) {
+          data[i * 4] = INK[0]!;
+          data[i * 4 + 1] = INK[1]!;
+          data[i * 4 + 2] = INK[2]!;
+          data[i * 4 + 3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function initSmiley() {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-smiley]');
+    if (!canvas || canvas.dataset.bound) return;
+    canvas.dataset.bound = 'true';
+    const ctx = canvas.getContext('2d')!;
+    const img = ctx.createImageData(canvas.width, canvas.height);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let t = 0; // wobble clock
+    let rest = { A: 0, B: 0 }; // where dragging has turned it
+    let drag: { x: number; y: number } | null = null;
+    const angle = () => (still ? rest : { A: rest.A + Math.sin(t * 0.9) * 0.22, B: rest.B + Math.sin(t * 0.6) * 0.6 });
+    const paint = () => {
+      const { A, B } = angle();
+      drawFrame(ctx, img, A, B);
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      drag = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      rest = { A: rest.A + (e.clientY - drag.y) * 0.012, B: rest.B + (e.clientX - drag.x) * 0.012 };
+      drag = { x: e.clientX, y: e.clientY };
+      if (still) paint();
+    });
+    const end = () => (drag = null);
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+
+    paint();
+    if (still) return;
+
+    let visible = true;
+    new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting)).observe(canvas);
+
+    let last = 0;
+    const tick = (now: number) => {
+      if (!canvas.isConnected) return; // page changed: stop
+      requestAnimationFrame(tick);
+      if (!visible || document.hidden || now - last < 33) return; // 30fps
+      t += Math.min(0.1, (now - (last || now)) / 1000) * 0.96; // same pace as the prototype
+      last = now;
+      paint();
+    };
+    requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('astro:page-load', initSmiley);
+</script>

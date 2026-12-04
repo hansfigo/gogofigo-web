@@ -70,7 +70,7 @@ const show = options.length > 2;
     filter.dataset.bound = 'true';
 
     const buttons = [...filter.querySelectorAll<HTMLButtonElement>('[data-filter-value]')];
-    const cards = [...document.querySelectorAll<HTMLElement>('[data-work-grid] > [data-medium]')];
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-term] li[data-medium]')];
 
     filter.addEventListener('click', (e) => {
       const button = (e.target as Element).closest<HTMLButtonElement>('[data-filter-value]');

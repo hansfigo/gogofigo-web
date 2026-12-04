@@ -63,7 +63,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: var(--tracking-snug);
   line-height: var(--leading-snug);
   text-wrap: balance;
@@ -85,7 +85,20 @@ a {
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* Old monitor feel: faint scanlines and darker edges over everything. Never blocks clicks. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(185 220 242 / 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.5));
 }
 
 /* Utilities */
@@ -146,7 +159,7 @@ a {
 
 .page-title {
   font-size: var(--text-2xl);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
 }
@@ -264,30 +277,6 @@ a {
   }
 }
 
-/* Desktop: the nav becomes a fixed left column; content sits to its right. */
-@media (min-width: 64rem) {
-  :root {
-    --nav-height: 0rem;
-  }
-
-  main {
-    margin-left: var(--side-width);
-  }
-
-  main .container {
-    margin-left: 0;
-    padding-left: 0;
-  }
-}
-
-/* Desktop: first line of every page lines up with the wordmark in the side nav. */
-@media (min-width: 64rem) {
-  main > :first-child,
-  main > .visually-hidden + * {
-    padding-top: var(--space-8) !important;
-  }
-}
-
 /* Small square marker, the one recurring NieR-style accent in the UI. */
 .sq {
   display: inline-block;
@@ -295,32 +284,4 @@ a {
   height: 6px;
   background: currentColor;
   flex-shrink: 0;
-}
-
-/* Monolith decorations (see components/Monolith.astro) */
-.deco-skyline {
-  width: 100%;
-  height: clamp(5rem, 14vw, 10rem);
-  margin-top: var(--section-gap);
-}
-
-svg.monolith.deco-tower {
-  display: none;
-}
-
-@media (min-width: 64rem) {
-  svg.monolith.phone-only {
-    display: none;
-  }
-
-  svg.monolith.deco-tower {
-    display: block;
-    position: fixed;
-    right: var(--gutter);
-    bottom: 0;
-    width: min(24vw, 20rem);
-    height: 82vh;
-    z-index: -1;
-    opacity: 0.9;
-  }
 }

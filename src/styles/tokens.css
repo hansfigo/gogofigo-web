@@ -17,49 +17,44 @@
 }
 
 :root {
-  color-scheme: light dark;
+  /* Terminal: always dark. Black screen, pale blue text. The art is the only colour,
+     and only on a work's own page. */
+  color-scheme: dark;
 
-  /* Color: light */
-  --bg: #f4f4f2;
-  --bg-elevated: #ffffff;
-  --bg-translucent: rgb(244 244 242 / 0.78);
-  --fg: #141413;
-  --gray-1: #ebebe8;
-  --gray-2: #e0e0dc;
-  --gray-3: #c7c7c2;
-  --gray-4: #8d8d88; /* decorative only, below AA for text */
-  --gray-5: #5f5f5a; /* secondary text, AA on --bg */
-  --gray-6: #3a3a37;
-
-  /* Monolith blocks (NieR-like white architecture): lit top, front, shaded side */
-  --block-top: #fbfbf9;
-  --block-front: #e9e9e5;
-  --block-side: #dadad5;
-  --block-edge: rgb(20 20 19 / 0.05);
-  --hairline: rgb(20 20 19 / 0.09);
-  --accent: var(--fg); /* monochrome: the art is the only colour on the page */
-  --accent-soft: rgb(20 20 19 / 0.08);
+  --bg: #05080b;
+  --bg-elevated: #0b1116;
+  --bg-translucent: rgb(5 8 11 / 0.8);
+  --fg: #b9dcf2;
+  --gray-1: #0c1217;
+  --gray-2: #121b22;
+  --gray-3: #20303b;
+  --gray-4: #46606f; /* decorative only, below AA for text */
+  --gray-5: #7397ae; /* secondary text, AA on --bg */
+  --gray-6: #a3c4d8;
+  --hairline: rgb(185 220 242 / 0.16);
+  --accent: var(--fg);
+  --accent-soft: rgb(185 220 242 / 0.2);
   --focus: var(--fg);
 
-  /* Type */
-  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Type: monospace everywhere */
+  --font-sans: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --text-xs: 0.6875rem; /* 11px, mono labels */
-  --text-sm: 0.8125rem; /* 13px */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.875rem; /* 14px */
   --text-base: 0.9375rem; /* 15px body */
   --text-lg: 1.125rem;
-  --text-xl: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
-  --text-2xl: clamp(2rem, 1.4rem + 3vw, 3.5rem);
-  --text-display: clamp(3rem, 1.6rem + 7vw, 7.5rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem);
+  --text-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --text-display: clamp(2.5rem, 1.6rem + 5vw, 5rem);
 
-  --tracking-tight: -0.035em;
-  --tracking-snug: -0.02em;
-  --tracking-label: 0.08em;
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-label: 0.06em;
 
-  --leading-tight: 1.02;
-  --leading-snug: 1.2;
-  --leading-body: 1.6;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.65;
 
   /* Space (4px scale) */
   --space-1: 0.25rem;
@@ -72,43 +67,19 @@
   --space-8: 4rem;
   --space-9: 6rem;
   --space-10: 8rem;
-  --section-gap: clamp(4rem, 2rem + 8vw, 10rem);
+  --section-gap: clamp(3rem, 2rem + 5vw, 6rem);
 
-  --gutter: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);
-  --max-width: 80rem;
-  --measure: 36rem;
-  --nav-height: 3.5rem;
-  --side-width: 15rem;
+  --gutter: clamp(1rem, 0.75rem + 2.5vw, 3rem);
+  --max-width: 72rem;
+  --measure: 38rem;
+  --nav-height: 0rem; /* the header sits in the page flow, so pages need no extra top space for it */
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-fast: 180ms;
-  --dur-base: 400ms;
-  --dur-slow: 700ms;
+  --dur-fast: 150ms;
+  --dur-base: 350ms;
+  --dur-slow: 600ms;
 
   --radius: 0; /* square everything */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d0d0c;
-    --bg-elevated: #171716;
-    --bg-translucent: rgb(13 13 12 / 0.72);
-    --fg: #ededea;
-    --gray-1: #191918;
-    --gray-2: #232321;
-    --gray-3: #3b3b38;
-    --gray-4: #6d6d69;
-    --gray-5: #a3a39e;
-    --gray-6: #d0d0cc;
-    --block-top: #232321;
-    --block-front: #181817;
-    --block-side: #121211;
-    --block-edge: rgb(237 237 235 / 0.06);
-    --hairline: rgb(237 237 235 / 0.1);
-    --accent: var(--fg);
-    --accent-soft: rgb(237 237 234 / 0.12);
-    --focus: var(--fg);
-  }
 }
