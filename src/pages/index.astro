@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TermList from '../components/TermList.astro';
 import Smiley from '../components/Smiley.astro';
-import { site } from '../config/site';
+import { site, socials } from '../config/site';
 import { getProjects, getTracks } from '../lib/projects';
 import { getWorks } from '../lib/works';
 import { getPosts } from '../lib/blog';
@@ -20,14 +20,13 @@ const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWo
       <p class="boot" aria-hidden="true" data-boot>&gt; boot figo.sys <span class="dots" data-boot-dots></span> <span data-boot-ok></span></p>
       <h1>Figo</h1>
       <p>{site.tagline}</p>
+      <ul class="contact">
+        {socials.map((s) => <li><a href={s.href} rel="me noopener" target="_blank">{s.label.toLowerCase()}</a></li>)}
+        {site.email && <li><a href={`mailto:${site.email}`}>email</a></li>}
+      </ul>
       </div>
     </header>
 
-    <!-- Looks like the Find line; opens the search palette (components/Palette.astro). -->
-    <button type="button" class="find" data-palette-open aria-label="Find">
-      <span aria-hidden="true">Find &gt;</span>
-      <span class="line" aria-hidden="true"><span class="cursor"></span></span>
-    </button>
 
     <TermList
       eager
@@ -64,46 +63,29 @@ const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWo
     color: var(--gray-5);
   }
 
-  .find {
+
+  /* Links under the tagline: GitHub, LinkedIn, socials, email. */
+  .contact {
     display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    margin-top: var(--space-2);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .contact a {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-3);
-    width: 100%;
-    max-width: 32rem;
+    min-height: 36px;
     color: var(--gray-5);
-    text-align: left;
+    text-decoration-color: var(--gray-4);
   }
 
-  .line {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    border-bottom: 1px solid var(--gray-4);
-    transition: border-color var(--dur-fast) var(--ease-out);
-  }
-
-  .find:hover .line,
-  .find:focus-visible .line {
-    border-bottom-color: var(--fg);
-  }
-
-  .find:focus-visible {
-    outline: none;
-  }
-
-  .cursor {
-    width: 1ch;
-    height: 1.2em;
-    background: var(--fg);
-    font-size: 1rem;
-    animation: blink 1.1s steps(1) infinite;
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
+  .contact a:hover {
+    color: var(--fg);
+    text-decoration-color: currentColor;
   }
 
   .boot {

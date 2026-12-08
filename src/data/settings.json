@@ -25,6 +25,16 @@
   "email": "hellogogofigo@gmail.com",
   "socials": [
     {
+      "label": "GitHub",
+      "handle": "hansfigo",
+      "href": "https://github.com/hansfigo"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "claudio-hans-figo",
+      "href": "https://www.linkedin.com/in/claudio-hans-figo"
+    },
+    {
       "label": "Instagram",
       "handle": "@hellogogofigo",
       "href": "https://instagram.com/hellogogofigo"
