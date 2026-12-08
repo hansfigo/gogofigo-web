@@ -19,9 +19,9 @@
   },
   "tagline": "Software engineer. I also make art and music.",
   "bio": [
-    "Hi, I’m Figo. I’m a software engineer, mostly backend and DevOps.",
-    "I build APIs and the boring parts that keep them running. Docker, CI/CD with GitHub Actions, Redis, RabbitMQ workers, deploys to a VPS. I start with the simplest thing that works and add patterns only when something actually hurts.",
-    "I also draw, paint and make music. That lives on the art and music pages."
+    "Hi, I’m Figo. I’m a software engineer, moving into DevOps and cloud.",
+    "I’ve built web, backend and mobile apps for 2+ years. I was usually the one deploying them too, mostly simple stuff, Google Cloud, Koyeb and my own VPS with Docker. Now I’m learning CI/CD, infrastructure as code and AWS hands-on.",
+    "I’m currently at Apple Developer Academy Jakarta. I also paint and make music."
   ],
   "email": "hellogogofigo@gmail.com",
   "socials": [
