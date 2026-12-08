@@ -2,8 +2,8 @@
 import { nav, commission } from '../config/site';
 
 // Terminal-style header, the same on phones and desktop:
-//   ~/art/saint-maple                      1 software  2 art  3 music  4 blog  5 info
-// The path is a breadcrumb (`~` is home). No blinking cursor here: it would suggest you can type. Keys 1–5 open the menu items.
+//   ~ home/art/saint-maple                 1 software  2 art  3 music  4 blog  5 info
+// The path is a breadcrumb; the first part reads "~ home" so it is clearly a link back home. No blinking cursor here: it would suggest you can type. Keys 1–5 open the menu items.
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) =>
   path === href || path.startsWith(`${href}/`) || (href === '/art' && (path.startsWith('/work/') || path === '/commission'));
@@ -19,7 +19,7 @@ const crumbs = parts.map((label, i) => ({
 
 <header class="nav container">
   <p class="path">
-    <a href="/" aria-label="Home" aria-current={path === '/' ? 'page' : undefined}>~</a>{
+    <a href="/" class="home" aria-current={path === '/' ? 'page' : undefined}><span class="tilde" aria-hidden="true">~</span>home</a>{
       crumbs.map((c) => (
         <>
           <span aria-hidden="true">/</span>
@@ -81,6 +81,23 @@ const crumbs = parts.map((label, i) => ({
   .path a:first-child {
     padding-right: 2px;
     color: var(--fg);
+  }
+
+  .tilde {
+    margin-right: 0.6ch;
+    color: var(--gray-4);
+  }
+
+  /* On Home, "home" is the current page: a solid block like the current menu item. */
+  .path .home[aria-current='page'] {
+    padding-inline: var(--space-2);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .path .home[aria-current='page'] .tilde {
+    color: inherit;
+    opacity: 0.6;
   }
 
   .path a:hover {
