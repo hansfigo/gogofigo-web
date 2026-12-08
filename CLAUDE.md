@@ -81,6 +81,9 @@ reduced motion.
 
 - **Color:** always dark, no light mode. `--bg` #05080b, `--fg` #b9dcf2, `--gray-5` #7397ae for secondary text, `--hairline` for 1px UI lines.
 - **Accent:** `--accent` is `--fg`. No other colour in the UI; the art is the only colour, on detail pages.
+- **Screenshots:** blog and software images get the `.shot` filter (global.css): grayscale, a `--fg` multiply
+  (blue duotone) and a 3px dot screen; hover with a mouse shows the real colours. In Markdown it applies to a
+  paragraph holding only an image. Art on /work pages is never filtered.
 - **Type:** Geist Mono for everything (`--font-sans` points to it). Headings weight 500. Body 15px.
 - **Spacing:** 4px scale `--space-1…10`; `--section-gap` between page sections; `--gutter` page side padding.
 - **Rules:** images have no border, no shadow, no radius. Hairlines only on UI (nav, dividers). No busy gradients, stacked shadow cards or decorative icons.

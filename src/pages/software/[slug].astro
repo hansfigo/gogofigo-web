@@ -141,6 +141,7 @@ const tall = images.every(({ image }) => image.height > image.width);
         <div class:list={['images', { tall }]}>
           {
             images.map(({ image, alt }) => (
+              <span class="shot">
               <Picture
                 src={image}
                 alt={alt}
@@ -150,6 +151,7 @@ const tall = images.every(({ image }) => image.height > image.width);
                 fallbackFormat="jpg"
                 loading="lazy"
               />
+              </span>
             ))
           }
         </div>

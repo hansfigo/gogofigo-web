@@ -101,6 +101,63 @@ body::after {
     radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.5));
 }
 
+/* Screenshot filter (blog and software pages; in Markdown, a paragraph holding only an image): a soft blue tint and a fine dot screen, so bright
+   screenshots sit calmly on the dark page. Hover (mouse only) fades the screen to show the real colours.
+   Art on /work pages stays untouched: there the colour is the point. */
+.shot,
+.prose p:has(> img:only-child) {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+
+
+.shot img,
+.prose p > img:only-child {
+  filter: grayscale(1) brightness(0.9) contrast(0.92);
+}
+
+
+.shot::before,
+.shot::after,
+.prose p:has(> img:only-child)::before,
+.prose p:has(> img:only-child)::after {
+  content: '';
+  position: absolute;
+  z-index: 1; /* above the image, which the filter lifts into its own layer */
+  inset: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* Blue duotone: white becomes --fg, black stays black, like the rest of the page. */
+.shot::before,
+.prose p:has(> img:only-child)::before {
+  background: var(--fg);
+  mix-blend-mode: multiply;
+}
+
+/* Dot screen: dark dots every 3px, like the dithered thumbnails. */
+.shot::after,
+.prose p:has(> img:only-child)::after {
+  background: radial-gradient(circle, rgb(5 8 11 / 0.5) 0.8px, transparent 1.1px) 0 0 / 3px 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shot:hover img,
+  .prose p > img:only-child:hover {
+    filter: none;
+  }
+
+  .shot:hover::before,
+  .shot:hover::after,
+  .prose p:has(> img:only-child):hover::before,
+  .prose p:has(> img:only-child):hover::after {
+    opacity: 0;
+  }
+}
+
 /* Utilities */
 
 .container {

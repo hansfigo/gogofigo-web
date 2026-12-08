@@ -151,7 +151,8 @@ const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).filter(Boo
     margin-block: var(--space-7);
   }
 
-  .prose :global(img) {
+  /* Images sit in their own paragraph, which carries the screenshot filter (global.css). */
+  .prose :global(p:has(> img:only-child)) {
     margin-block: var(--space-6);
   }
 
