@@ -8,6 +8,14 @@ import { getWorks } from '../lib/works';
 import { getPosts } from '../lib/blog';
 import { postRows, projectRows, trackRows, workRows } from '../lib/rows';
 
+// Software first: GitHub, LinkedIn and email lead, then the art socials.
+const isDev = (label: string) => ['github', 'linkedin'].includes(label.toLowerCase());
+const contact = [
+  ...socials.filter((s) => isDev(s.label)),
+  ...(site.email ? [{ label: 'email', href: `mailto:${site.email}` }] : []),
+  ...socials.filter((s) => !isDev(s.label)),
+].map((c) => ({ label: c.label.toLowerCase(), href: c.href }));
+
 const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWorks(), getTracks(), getPosts()]);
 ---
 
@@ -21,8 +29,7 @@ const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWo
       <h1>Figo</h1>
       <p>{site.tagline}</p>
       <ul class="contact">
-        {socials.map((s) => <li><a href={s.href} rel="me noopener" target="_blank">{s.label.toLowerCase()}</a></li>)}
-        {site.email && <li><a href={`mailto:${site.email}`}>email</a></li>}
+        {contact.map((c) => <li><a href={c.href} {...(c.href.startsWith('http') ? { rel: 'me noopener', target: '_blank' } : {})}>{c.label}</a></li>)}
       </ul>
       </div>
     </header>
