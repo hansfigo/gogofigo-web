@@ -19,8 +19,9 @@
   },
   "tagline": "Software engineer. I also make art and music.",
   "bio": [
-    "Hi, I’m Figo. I’m a software engineer who also makes art and music.",
-    "I draw digitally in Clip Studio Paint and Procreate, and paint with acrylic on canvas."
+    "Hi, I’m Figo. I’m a software engineer, mostly backend and DevOps.",
+    "I build APIs and the boring parts that keep them running. Docker, CI/CD with GitHub Actions, Redis, RabbitMQ workers, deploys to a VPS. I start with the simplest thing that works and add patterns only when something actually hurts.",
+    "I also draw, paint and make music. That lives on the art and music pages."
   ],
   "email": "hellogogofigo@gmail.com",
   "socials": [
