@@ -88,18 +88,6 @@ const crumbs = parts.map((label, i) => ({
     color: var(--gray-4);
   }
 
-  /* On Home, "home" is the current page: a solid block like the current menu item. */
-  .path .home[aria-current='page'] {
-    padding-inline: var(--space-2);
-    background: var(--fg);
-    color: var(--bg);
-  }
-
-  .path .home[aria-current='page'] .tilde {
-    color: inherit;
-    opacity: 0.6;
-  }
-
   .path a:hover {
     color: var(--fg);
     text-decoration: underline;

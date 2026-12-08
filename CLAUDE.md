@@ -61,7 +61,7 @@ monospace text, faint scanlines and dark edges (`body::after` in global.css). Th
 (cubes, monoliths, photo grids) is kept on branch `software-art-music`.
 Keep copy to a minimum: no CTA blocks, no marketing text. Captions are tiny (title + year).
 Navigation (Figo 2026-12-04: no sidebar, no logo): one column on every screen. The header is a terminal
-path like `~ home/art/saint-maple` (`~ home` links home; no cursor there, it would look typeable), and a numbered menu
+path like `~ home/art/saint-maple` (`~ home` links home, plain text even on Home; no cursor there, it would look typeable), and a numbered menu
 `1 software 2 art 3 music 4 blog 5 info`; the current page is a solid block. Keys 1–5 open the menu items
 (phones hide the numbers so five items fit).
 Phones put the path and `find` on the first line and the menu on the second. Socials sit in the footer. VGen is hidden for now (2026-12-08): not in socials, and /commission asks for requests by email.
