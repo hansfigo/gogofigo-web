@@ -64,7 +64,7 @@ Navigation (Figo 2026-12-04: no sidebar, no logo): one column on every screen. T
 path like `~/art/saint-maple` (`~` links home; no cursor there, it would look typeable), and a numbered menu
 `1 software 2 art 3 music 4 blog 5 info`; the current page is a solid block. Keys 1–5 open the menu items
 (phones hide the numbers so five items fit).
-Phones put the path and `find` on the first line and the menu on the second. Socials sit in the footer.
+Phones put the path and `find` on the first line and the menu on the second. Socials sit in the footer. VGen is hidden for now (2026-12-08): not in socials, and /commission asks for requests by email.
 Lists (Home, /art, /software) use components/TermList.astro: rows are links; the hovered or focused row
 turns into a solid bar like a game-menu cursor; ↑ ↓ move between rows; Search is a palette on every page (components/Palette.astro, a native <dialog> with a TermList inside):
 open with ⌘K / Ctrl+K, `/`, the `find` button in the header, or by typing any letter on any page (it lands in the box; digits stay for 1–5); type to filter, ↑ ↓, Enter opens the first

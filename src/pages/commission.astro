@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { commission } from '../config/site';
+import { commission, site } from '../config/site';
+
+// VGen is hidden for now (Figo, 2026-12-08): requests go by email. To bring it back, link commission.vgenUrl again.
 ---
 
-<Base title="Commission" description="Commission an illustration from gogofigo through VGen.">
+<Base title="Commission" description="Commission an illustration from gogofigo.">
   <div class="commission container">
     <h1 class="status">
       Commissions <span class:list={{ open: commission.open }}>{commission.open ? 'open' : 'closed'}</span>
@@ -20,9 +22,13 @@ import { commission } from '../config/site';
       }
     </ul>
 
-    <a href={commission.vgenUrl} class="button" target="_blank" rel="noopener">
-      {commission.open ? 'Request on VGen' : 'VGen'} <span aria-hidden="true">↗</span>
-    </a>
+    {
+      commission.open && site.email && (
+        <a href={`mailto:${site.email}?subject=Commission`} class="button">
+          Request by email
+        </a>
+      )
+    }
   </div>
 </Base>
 
