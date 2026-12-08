@@ -1,0 +1,171 @@
+---
+// Search palette, like Spotlight or ⌘K in many apps. On every page.
+// Open: ⌘K (Mac), Ctrl+K (Windows/Linux), "/", the "find" button in the header, the Find line on Home,
+// or just start typing a letter on any page (the letter goes into the box).
+// Type to filter, ↑ ↓ to move, Enter to open, Esc or a tap outside to close.
+// Uses a native <dialog>: it keeps focus inside and makes the page behind inert.
+import TermList from './TermList.astro';
+import { getProjects, getTracks } from '../lib/projects';
+import { getWorks } from '../lib/works';
+import { projectRows, trackRows, workRows } from '../lib/rows';
+
+const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), getTracks()]);
+---
+
+<dialog class="palette" aria-label="Find" data-palette>
+  <div class="box">
+    <TermList
+      find
+      groups={[
+        { label: 'Software', rows: projectRows(projects) },
+        { label: 'Art', rows: workRows(works) },
+        { label: 'Music', rows: trackRows(tracks) },
+        {
+          label: 'Pages',
+          rows: [
+            { title: 'Info', href: '/info', meta: 'bio, contact, events' },
+            { title: 'Commission', href: '/commission' },
+          ],
+        },
+      ]}
+    />
+    <p class="help" aria-hidden="true"><span>↑ ↓ move</span><span>Enter open</span><span>Esc close</span></p>
+  </div>
+</dialog>
+
+<style>
+  .palette {
+    width: min(40rem, calc(100% - 2 * var(--gutter)));
+    max-width: none;
+    max-height: min(36rem, calc(100dvh - 6rem));
+    margin: 10vh auto auto;
+    padding: 0;
+    border: 1px solid var(--gray-4);
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+  }
+
+  .palette[open] {
+    display: flex;
+    animation: palette-in var(--dur-base) var(--ease-out);
+  }
+
+  @keyframes palette-in {
+    from {
+      transform: translateY(8px);
+    }
+  }
+
+  .palette::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* The list scrolls; the Find line stays on top. */
+  .box > :global(.term) {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--space-3) var(--space-4);
+    gap: var(--space-4);
+  }
+
+  .box :global(.find) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    max-width: none;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    background: var(--bg);
+  }
+
+  .help {
+    display: flex;
+    gap: var(--space-5);
+    padding: var(--space-2) var(--space-5);
+    border-top: 1px solid var(--hairline);
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  /* No keyboard hints on touch screens. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    .help {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .palette {
+      margin-top: var(--space-4);
+      max-height: calc(100dvh - 2rem);
+    }
+  }
+
+  :global(html:has(.palette[open])) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const dialog = () => document.querySelector<HTMLDialogElement>('[data-palette]');
+
+  /** Opens the palette. `text` starts the search with what was typed. */
+  function open(text?: string) {
+    const d = dialog();
+    if (!d || d.open) return;
+    d.showModal();
+    const input = d.querySelector<HTMLInputElement>('[data-term-find]');
+    if (!input) return;
+    input.focus();
+    if (text === undefined) return input.select();
+    input.value = text;
+    input.setSelectionRange(text.length, text.length);
+    input.dispatchEvent(new Event('input'));
+  }
+
+  // Shortcuts work on every page. Registered once (module scripts run once with the client router).
+  document.addEventListener('keydown', (e) => {
+    // Esc always closes at once (Chrome would first only clear a search field that has text).
+    if (e.key === 'Escape' && dialog()?.open) {
+      e.preventDefault();
+      dialog()!.close();
+      return;
+    }
+    const typing = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]');
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const d = dialog();
+      if (d?.open) d.close();
+      else open();
+    } else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing) {
+      if (e.key === '/') {
+        e.preventDefault();
+        open();
+      } else if (/^\p{L}$/u.test(e.key)) {
+        // Start typing anywhere (a letter): the palette opens with that letter, like GNOME or Launchpad.
+        // Digits stay free for the 1–4 menu keys; space and arrows still scroll.
+        e.preventDefault();
+        open(e.key);
+      }
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-palette-open]')) return open();
+    // A tap on the dark area around the box closes it.
+    const d = dialog();
+    if (d?.open && target === d) d.close();
+  });
+
+  // Close before the page changes, so the next page starts clean.
+  document.addEventListener('astro:before-swap', () => dialog()?.close());
+</script>

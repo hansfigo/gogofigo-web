@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Seo from '../components/Seo.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Palette from '../components/Palette.astro';
 import { site } from '../config/site';
 import '../styles/global.css';
 
@@ -60,5 +61,6 @@ const pageFade = {
       <slot />
     </main>
     <Footer />
+    <Palette />
   </body>
 </html>

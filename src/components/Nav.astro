@@ -44,6 +44,10 @@ const crumbs = parts.map((label, i) => ({
       }
     </ul>
   </nav>
+
+  <button type="button" class="find" data-palette-open aria-keyshortcuts="Meta+K Control+K /">
+    find<kbd data-find-key>⌘K</kbd>
+  </button>
 </header>
 
 <style>
@@ -58,6 +62,7 @@ const crumbs = parts.map((label, i) => ({
   }
 
   .path {
+    flex: 1;
     display: flex;
     align-items: center;
     min-height: 44px;
@@ -139,9 +144,45 @@ const crumbs = parts.map((label, i) => ({
     background: currentColor;
   }
 
-  /* Phones: path on the first line, menu on the second, spread across the width. */
+  /* Opens the search palette (components/Palette.astro). */
+  .find {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    margin-right: calc(var(--space-2) * -1);
+    color: var(--gray-5);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .find:hover {
+    color: var(--fg);
+  }
+
+  kbd {
+    padding: 0 0.35em;
+    border: 1px solid var(--gray-4);
+    font: inherit;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  /* Touch screens have no shortcut keys. */
+  @media not ((hover: hover) and (pointer: fine)) {
+    kbd {
+      display: none;
+    }
+  }
+
+  /* Phones: path and find on the first line, the menu on the second, spread across the width. */
   @media (max-width: 40rem) {
+    .find {
+      order: 1;
+    }
+
     .nav nav {
+      order: 2;
       width: 100%;
     }
 
@@ -157,6 +198,13 @@ const crumbs = parts.map((label, i) => ({
 </style>
 
 <script>
+  // Show Ctrl K instead of ⌘K on Windows and Linux.
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const showKey = () => {
+    if (!isMac) document.querySelectorAll('[data-find-key]').forEach((k) => (k.textContent = 'Ctrl K'));
+  };
+  document.addEventListener('astro:page-load', showKey);
+
   // Keys 1–4 open the menu items, like a game menu. Ignored while typing or with modifier keys.
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return;

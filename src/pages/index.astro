@@ -22,8 +22,13 @@ const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), 
       </div>
     </header>
 
+    <!-- Looks like the Find line; opens the search palette (components/Palette.astro). -->
+    <button type="button" class="find" data-palette-open aria-label="Find">
+      <span aria-hidden="true">Find &gt;</span>
+      <span class="line" aria-hidden="true"><span class="cursor"></span></span>
+    </button>
+
     <TermList
-      find
       eager
       groups={[
         { label: 'Software', href: '/software', rows: projectRows(projects) },
@@ -54,6 +59,48 @@ const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), 
 
   .intro p {
     color: var(--gray-5);
+  }
+
+  .find {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    max-width: 32rem;
+    color: var(--gray-5);
+    text-align: left;
+  }
+
+  .line {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--gray-4);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .find:hover .line,
+  .find:focus-visible .line {
+    border-bottom-color: var(--fg);
+  }
+
+  .find:focus-visible {
+    outline: none;
+  }
+
+  .cursor {
+    width: 1ch;
+    height: 1.2em;
+    background: var(--fg);
+    font-size: 1rem;
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
   }
 
   .boot {

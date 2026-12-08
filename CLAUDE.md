@@ -60,9 +60,13 @@ Keep copy to a minimum: no CTA blocks, no marketing text. Captions are tiny (tit
 Navigation (Figo 2026-12-04: no sidebar, no logo): one column on every screen. The header is a terminal
 path like `~/art/saint-maple` (`~` links home; no cursor there, it would look typeable), and a numbered menu
 `1 software 2 art 3 music 4 info`; the current page is a solid block. Keys 1–4 open the menu items.
-Phones put the path and the menu on two lines. Socials sit in the footer.
+Phones put the path and `find` on the first line and the menu on the second. Socials sit in the footer.
 Lists (Home, /art, /software) use components/TermList.astro: rows are links; the hovered or focused row
-turns into a solid bar like a game-menu cursor; ↑ ↓ move between rows; Home has a Find box that filters rows; it has the only blinking block cursor on the site, because it is the only place you can type.
+turns into a solid bar like a game-menu cursor; ↑ ↓ move between rows; Search is a palette on every page (components/Palette.astro, a native <dialog> with a TermList inside):
+open with ⌘K / Ctrl+K, `/`, the `find` button in the header, the `Find >` line on Home (a button that
+looks like the old input), or by typing any letter on any page (it lands in the box; digits stay for 1–4); type to filter, ↑ ↓, Enter opens the first
+match, Esc (always at once) or a tap outside closes. Blinking block cursors appear only where typing works:
+the palette's Find box and the Home Find line that opens it.
 Photos: lists show only a small dithered black-and-white thumbnail (pages/dither/[slug].png.ts, made with
 sharp at build time, 96px, pale blue pixels on transparent). Full colour appears only on a work's own page.
 Home introduces Figo: software first, then art, then music. Above the name, a boot line

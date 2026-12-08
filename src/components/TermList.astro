@@ -1,6 +1,7 @@
 ---
-// Terminal-style list: groups of rows, each row a link. Optional Find box filters rows as you type.
-// Keyboard: ↑ ↓ move between rows, Enter opens (a normal link).
+// Terminal-style list: groups of rows, each row a link. Optional Find box filters rows as you type
+// (used by the search palette, components/Palette.astro).
+// Keyboard: ↑ ↓ move between rows, Enter opens (a normal link; in the Find box, the first match).
 export type TermRow = {
   title: string;
   href: string;
@@ -319,6 +320,16 @@ let n = 0;
         cursor.parentElement!.classList.add('block');
         place();
       }
+      // Enter in the Find box opens the first match.
+      find?.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const first = visibleRows()[0];
+        if (first) {
+          e.preventDefault();
+          first.click();
+        }
+      });
+
       const none = term.querySelector<HTMLElement>('[data-term-none]')!;
       find?.addEventListener('input', () => {
         const q = find.value.trim().toLowerCase();
