@@ -7,5 +7,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   integrations: [sitemap()],
+  // Blog code blocks stay one colour, like the rest of the terminal design.
+  markdown: { syntaxHighlight: false },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 });

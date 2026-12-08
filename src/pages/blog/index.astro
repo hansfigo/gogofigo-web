@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import TermList from '../../components/TermList.astro';
+import { getPosts } from '../../lib/blog';
+import { postRows } from '../../lib/rows';
+
+const posts = await getPosts();
+---
+
+<Base title="Blog" description="Notes by Figo on software, art and music.">
+  <div class="page container">
+    <h1 class="visually-hidden">Blog</h1>
+    {
+      posts.length > 0 ? (
+        <TermList groups={[{ label: 'Blog', rows: postRows(posts) }]} />
+      ) : (
+        <p class="empty">No posts yet.</p>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: var(--space-6);
+  }
+
+  .empty {
+    color: var(--gray-5);
+  }
+</style>

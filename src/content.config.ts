@@ -40,20 +40,57 @@ const events = defineCollection({
 
 const projects = defineCollection({
   // One file per software project. The file name is the URL: /software/<slug>.
+  // Laid out like the project dossiers in the CV builder: problem, what I did, team, results, journey.
+  // Text fields use **bold** and blank lines between paragraphs (see lib/rich.ts).
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      /** Short, for lists. */
       year: z.coerce.string(),
+      /** Longer, for the project page, for example "Oct 2024 – Dec 2025". Falls back to year. */
+      period: optional(z.coerce.string()),
+      /** One line under the title. */
       summary: z.string(),
       role: optional(z.string()),
       team: optional(z.string()),
       stack: optional(z.string()),
-      result: optional(z.string()),
+      /** Comma separated. */
+      tags: optional(z.string()),
       order: optional(z.coerce.number()),
       links: z.preprocess((v) => v || [], z.array(z.object({ label: z.string(), href: z.url() }))),
-      images: z.array(z.object({ image: image(), alt: z.string().min(1, 'Alt text is required') })).min(1),
+      problem: optional(z.string()),
+      did: optional(z.string()),
+      teamwork: optional(z.string()),
+      results: z.preprocess((v) => (Array.isArray(v) ? v.filter(Boolean) : []), z.array(z.coerce.string())),
+      journey: z.preprocess(
+        (v) => v || [],
+        z.array(
+          z.object({
+            date: z.coerce.string(),
+            title: z.string(),
+            detail: optional(z.string()),
+            evidence: optional(z.string()),
+          }),
+        ),
+      ),
+      images: z.preprocess(
+        (v) => v || [],
+        z.array(z.object({ image: image(), alt: z.string().min(1, 'Alt text is required') })),
+      ),
     }),
+});
+
+const blog = defineCollection({
+  // One file per post: src/content/blog/<slug>.md. The file name is the URL: /blog/<slug>.
+  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    description: optional(z.string()),
+    /** Drafts show only in `npm run dev`. */
+    draft: z.boolean().default(false),
+  }),
 });
 
 const tracks = defineCollection({
@@ -68,4 +105,4 @@ const tracks = defineCollection({
   }),
 });
 
-export const collections = { works, events, projects, tracks };
+export const collections = { works, events, projects, tracks, blog };

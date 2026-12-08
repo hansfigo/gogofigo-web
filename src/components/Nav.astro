@@ -2,8 +2,8 @@
 import { nav, commission } from '../config/site';
 
 // Terminal-style header, the same on phones and desktop:
-//   ~/art/saint-maple                      1 software  2 art  3 music  4 info
-// The path is a breadcrumb (`~` is home). No blinking cursor here: it would suggest you can type. Keys 1–4 open the menu items.
+//   ~/art/saint-maple                      1 software  2 art  3 music  4 blog  5 info
+// The path is a breadcrumb (`~` is home). No blinking cursor here: it would suggest you can type. Keys 1–5 open the menu items.
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) =>
   path === href || path.startsWith(`${href}/`) || (href === '/art' && (path.startsWith('/work/') || path === '/commission'));
@@ -194,6 +194,11 @@ const crumbs = parts.map((label, i) => ({
     .links a {
       font-size: 0.8125rem;
     }
+
+    /* Five items fit a phone only without the key numbers (phones have no number keys anyway). */
+    .key {
+      display: none;
+    }
   }
 </style>
 
@@ -205,7 +210,7 @@ const crumbs = parts.map((label, i) => ({
   };
   document.addEventListener('astro:page-load', showKey);
 
-  // Keys 1–4 open the menu items, like a game menu. Ignored while typing or with modifier keys.
+  // Keys 1–5 open the menu items, like a game menu. Ignored while typing or with modifier keys.
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.repeat) return;
     const t = e.target as HTMLElement;

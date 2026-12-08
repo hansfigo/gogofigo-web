@@ -31,8 +31,11 @@ src/
   content/events/       one .md per event
   content/projects/     one .md per software project (images in assets/projects/)
   content/tracks/       one .md per song (MP3 in public/music/)
+  content/blog/         one .md per post; file name = URL (/blog/<slug>). Images in public/images/blog/
   lib/works.ts          getWorks(), getFeaturedWorks(), workUrl(), mediumLabel
   lib/projects.ts       getProjects(), getTracks(), projectUrl()
+  lib/blog.ts           getPosts() (newest first, drafts only in dev), postUrl(), postDate()
+  lib/rich.ts           **bold** + blank-line paragraphs for CMS text fields (escaped)
   lib/events.ts         getEvents() → { upcoming, past }, formatEventDate()
   layouts/Base.astro    <head>, SEO, nav, footer, client router, page transition
   components/           TermList (terminal list), Nav, Footer, Seo, WorkImage, TrackList, GalleryFilter,
@@ -44,7 +47,7 @@ src/
   scripts/reveal.ts     square-tile reveal for work images (imported by WorkGrid)
   styles/tokens.css     design tokens + @font-face
   styles/global.css     reset, base type, utilities (.container .label .button .section …)
-  pages/                index (software, art, music), software/, art (all work + filter), music, work/[slug], info (bio, contact, events),
+  pages/                index (software, art, music, latest posts), software/, blog/, art (all work + filter), music, work/[slug], info (bio, contact, events),
                         commission, links (link-in-bio), 404
                         /gallery, /about, /events redirect (public/_redirects only; duplicating
                         them in astro.config.ts breaks the Cloudflare deploy)
@@ -59,12 +62,13 @@ monospace text, faint scanlines and dark edges (`body::after` in global.css). Th
 Keep copy to a minimum: no CTA blocks, no marketing text. Captions are tiny (title + year).
 Navigation (Figo 2026-12-04: no sidebar, no logo): one column on every screen. The header is a terminal
 path like `~/art/saint-maple` (`~` links home; no cursor there, it would look typeable), and a numbered menu
-`1 software 2 art 3 music 4 info`; the current page is a solid block. Keys 1–4 open the menu items.
+`1 software 2 art 3 music 4 blog 5 info`; the current page is a solid block. Keys 1–5 open the menu items
+(phones hide the numbers so five items fit).
 Phones put the path and `find` on the first line and the menu on the second. Socials sit in the footer.
 Lists (Home, /art, /software) use components/TermList.astro: rows are links; the hovered or focused row
 turns into a solid bar like a game-menu cursor; ↑ ↓ move between rows; Search is a palette on every page (components/Palette.astro, a native <dialog> with a TermList inside):
 open with ⌘K / Ctrl+K, `/`, the `find` button in the header, the `Find >` line on Home (a button that
-looks like the old input), or by typing any letter on any page (it lands in the box; digits stay for 1–4); type to filter, ↑ ↓, Enter opens the first
+looks like the old input), or by typing any letter on any page (it lands in the box; digits stay for 1–5); type to filter, ↑ ↓, Enter opens the first
 match, Esc (always at once) or a tap outside closes. Blinking block cursors appear only where typing works:
 the palette's Find box and the Home Find line that opens it.
 Photos: lists show only a small dithered black-and-white thumbnail (pages/dither/[slug].png.ts, made with
@@ -123,6 +127,28 @@ image: /src/assets/works/quiet-room.jpg
 ```
 
 Keep `description` short or leave it out. Remove `placeholder: true` from real works (it shows the "Placeholder" tag).
+
+## Software projects
+
+Laid out like the project dossiers in the CV builder: tagline (`summary`), Period, My role, Team, Stack, tags,
+links, then Problem, What I did, The rest of the team, Results, Journey (date, title, detail, evidence), an optional
+Deep dive (the Markdown body) and Images. Only public text goes here: never the CV builder's "Don't overclaim",
+private notes or snippets, but respect them so the page does not overclaim.
+
+## Adding a blog post
+
+Create `src/content/blog/<slug>.md` (or use Blog in the CMS):
+
+```md
+---
+title: Why I rebuilt Kagami
+date: 2026-12-08
+description: Optional, one line.
+draft: false             # true = only in npm run dev
+---
+
+Markdown here. Code blocks stay one colour (syntax highlighting is off on purpose).
+```
 
 ## Adding an event
 

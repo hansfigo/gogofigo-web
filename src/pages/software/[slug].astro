@@ -1,9 +1,12 @@
 ---
+// A software project, laid out like the project dossiers in the CV builder:
+// tagline, facts, tags, links, then Problem, What I did, The rest of the team, Results, Journey, Images.
 import type { GetStaticPaths } from 'astro';
 import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getProjects, type Project } from '../../lib/projects';
+import { paragraphs, inline } from '../../lib/rich';
 
 export const getStaticPaths = (async () =>
   (await getProjects()).map((project) => ({ params: { slug: project.id }, props: { project } }))) satisfies GetStaticPaths;
@@ -13,56 +16,146 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, year, summary, role, team, stack, result, links, images } = project.data;
+const { title, year, period, summary, role, team, stack, tags, links, problem, did, teamwork, results, journey, images } =
+  project.data;
 const { Content } = await render(project);
+const hasBody = !!project.body?.trim();
+
 const facts = [
-  ['Year', year],
-  ['Role', [role, team].filter(Boolean).join(', ')],
-  ['Made with', stack],
-  ['Result', result],
+  ['Period', period ?? year],
+  ['My role', role],
+  ['Team', team],
+  ['Stack', stack],
 ].filter(([, value]) => value);
+const tagList = (tags ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+
+// "devpost.com/x" or "https://…" becomes a link; anything else stays text.
+const evidenceHref = (e: string) =>
+  /^https?:\/\//.test(e) ? e : /^[\w-]+(\.[\w-]+)+\/\S*$/.test(e) ? `https://${e}` : undefined;
+
 const tall = images.every(({ image }) => image.height > image.width);
 ---
 
 <Base title={title} description={summary} image={images[0]?.image} imageAlt={images[0]?.alt} type="article">
   <article class="project container">
-    <header>
+    <header class="head">
       <h1>{title}</h1>
       <p class="summary">{summary}</p>
-    </header>
-    <div class="story"><Content /></div>
-    <dl>
-      {facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+      <dl class="facts">
+        {facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {tagList.length > 0 && <p class="tags">{tagList.map((t) => <span>#{t}</span>)}</p>}
       {
         links.length > 0 && (
-          <div>
-            <dt>Links</dt>
-            <dd>
-              {links.map((l) => (
+          <ul class="links">
+            {links.map((l) => (
+              <li>
                 <a href={l.href} target="_blank" rel="noopener">
                   {l.label} <span aria-hidden="true">↗</span>
                 </a>
-              ))}
-            </dd>
-          </div>
+              </li>
+            ))}
+          </ul>
         )
       }
-    </dl>
-    <div class:list={['images', { tall }]}>
-      {
-        images.map(({ image, alt }, i) => (
-          <Picture
-            src={image}
-            alt={alt}
-            widths={[400, 800, 1200].filter((w) => w <= image.width).concat(image.width < 400 ? [image.width] : [])}
-            sizes={tall ? '(min-width: 48rem) 22vw, 70vw' : '(min-width: 64rem) 60vw, 100vw'}
-            formats={['avif', 'webp']}
-            fallbackFormat="jpg"
-            loading={i === 0 ? 'eager' : 'lazy'}
-          />
-        ))
-      }
-    </div>
+    </header>
+
+    {
+      problem && (
+        <section>
+          <h2>Problem</h2>
+          <div class="prose" set:html={paragraphs(problem)} />
+        </section>
+      )
+    }
+    {
+      did && (
+        <section>
+          <h2>What I did</h2>
+          <div class="prose" set:html={paragraphs(did)} />
+        </section>
+      )
+    }
+    {
+      teamwork && (
+        <section>
+          <h2>The rest of the team</h2>
+          <div class="prose" set:html={paragraphs(teamwork)} />
+        </section>
+      )
+    }
+    {
+      results.length > 0 && (
+        <section>
+          <h2>Results</h2>
+          <ul class="results">
+            {results.map((r) => <li set:html={inline(r)} />)}
+          </ul>
+        </section>
+      )
+    }
+    {
+      journey.length > 0 && (
+        <section>
+          <h2>Journey</h2>
+          <ol class="journey">
+            {journey.map((j) => {
+              const href = j.evidence ? evidenceHref(j.evidence) : undefined;
+              return (
+                <li>
+                  <span class="date">{j.date}</span>
+                  <div>
+                    <p class="step" set:html={inline(j.title)} />
+                    {j.detail && <p class="detail" set:html={inline(j.detail)} />}
+                    {j.evidence &&
+                      (href ? (
+                        <a class="evidence" href={href} target="_blank" rel="noopener">
+                          {j.evidence} <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        <p class="evidence">{j.evidence}</p>
+                      ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )
+    }
+    {
+      hasBody && (
+        <section>
+          <h2>Deep dive</h2>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+      )
+    }
+
+    {
+      images.length > 0 && (
+      <section>
+        <h2>Images</h2>
+        <div class:list={['images', { tall }]}>
+          {
+            images.map(({ image, alt }) => (
+              <Picture
+                src={image}
+                alt={alt}
+                widths={[400, 800, 1200].filter((w) => w <= image.width).concat(image.width < 400 ? [image.width] : [])}
+                sizes={tall ? '(min-width: 48rem) 22vw, 70vw' : '(min-width: 64rem) 60vw, 100vw'}
+                formats={['avif', 'webp']}
+                fallbackFormat="jpg"
+                loading="lazy"
+              />
+            ))
+          }
+        </div>
+      </section>
+      )
+    }
   </article>
   <p class="back container"><a href="/software"><span aria-hidden="true">←</span> Software</a></p>
 </Base>
@@ -70,34 +163,48 @@ const tall = images.every(({ image }) => image.height > image.width);
 <style>
   .project {
     display: grid;
-    gap: var(--space-7);
-    padding-top: calc(var(--nav-height) + var(--space-7));
+    grid-template-columns: minmax(0, 1fr); /* wide code blocks scroll instead of widening the page */
+    gap: var(--space-8);
+    padding-top: var(--space-7);
   }
 
-  h1,
-  .summary {
+  .head {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  h1 {
     font-size: var(--text-xl);
     font-weight: 500;
-    letter-spacing: var(--tracking-snug);
     line-height: 1.3;
   }
 
   .summary {
+    margin-top: calc(var(--space-3) * -1);
     color: var(--gray-5);
   }
 
-  .story {
-    max-width: 34rem;
+  /* Section titles read like terminal prompts: "> Problem". */
+  h2 {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--gray-5);
   }
 
-  .story :global(p + p) {
-    margin-top: var(--space-4);
+  h2::before {
+    content: '> ';
+    color: var(--gray-4);
   }
 
-  dl {
+  section,
+  .head {
+    max-width: 40rem;
+  }
+
+  .facts {
     display: grid;
-    gap: var(--space-4);
-    max-width: 34rem;
+    gap: var(--space-2);
     font-size: var(--text-sm);
   }
 
@@ -107,15 +214,99 @@ const tall = images.every(({ image }) => image.height > image.width);
   }
 
   dd {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-4);
     margin: 0;
   }
 
-  dd a {
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+    list-style: none;
+    padding: 0;
+    font-size: var(--text-sm);
+  }
+
+  .links a {
     display: inline-block;
     padding-block: var(--space-2);
+  }
+
+  .prose :global(p + p) {
+    margin-top: var(--space-4);
+  }
+
+  .prose :global(strong) {
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  .results {
+    display: grid;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+  }
+
+  .results li {
+    display: grid;
+    grid-template-columns: 2ch 1fr;
+  }
+
+  .results li::before {
+    content: '+';
+    color: var(--gray-4);
+  }
+
+  /* Timeline: dates on the left, a thin line joining the steps. */
+  .journey {
+    list-style: none;
+    padding: 0;
+  }
+
+  .journey li {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding: 0 0 var(--space-5) var(--space-5);
+    border-left: 1px solid var(--hairline);
+  }
+
+  .journey li:last-child {
+    padding-bottom: 0;
+  }
+
+  .journey li::before {
+    content: '';
+    position: absolute;
+    top: 0.45em;
+    left: -4px;
+    width: 7px;
+    height: 7px;
+    background: var(--fg);
+  }
+
+  .date,
+  .evidence {
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  .detail {
+    color: var(--gray-5);
+    font-size: var(--text-sm);
+  }
+
+  a.evidence {
+    display: inline-block;
+    padding-block: var(--space-1);
   }
 
   .images {
@@ -142,10 +333,15 @@ const tall = images.every(({ image }) => image.height > image.width);
   }
 
   @media (min-width: 48rem) {
-    dl > div {
+    .facts > div {
       display: grid;
       grid-template-columns: 6rem 1fr;
       align-items: baseline;
+    }
+
+    .journey li {
+      grid-template-columns: 9rem 1fr;
+      gap: var(--space-4);
     }
 
     .images.tall {

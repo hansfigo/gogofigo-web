@@ -32,6 +32,7 @@ export const nav = [
   { label: 'Software', href: '/software' },
   { label: 'Art', href: '/art' },
   { label: 'Music', href: '/music' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Info', href: '/info' },
 ] as const;
 

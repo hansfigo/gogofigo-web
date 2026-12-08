@@ -7,9 +7,10 @@
 import TermList from './TermList.astro';
 import { getProjects, getTracks } from '../lib/projects';
 import { getWorks } from '../lib/works';
-import { projectRows, trackRows, workRows } from '../lib/rows';
+import { getPosts } from '../lib/blog';
+import { postRows, projectRows, trackRows, workRows } from '../lib/rows';
 
-const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), getTracks()]);
+const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWorks(), getTracks(), getPosts()]);
 ---
 
 <dialog class="palette" aria-label="Find" data-palette>
@@ -20,9 +21,11 @@ const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), 
         { label: 'Software', rows: projectRows(projects) },
         { label: 'Art', rows: workRows(works) },
         { label: 'Music', rows: trackRows(tracks) },
+        { label: 'Blog', rows: postRows(posts) },
         {
           label: 'Pages',
           rows: [
+            { title: 'Blog', href: '/blog', meta: 'all posts' },
             { title: 'Info', href: '/info', meta: 'bio, contact, events' },
             { title: 'Commission', href: '/commission' },
           ],
@@ -151,7 +154,7 @@ const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), 
         open();
       } else if (/^\p{L}$/u.test(e.key)) {
         // Start typing anywhere (a letter): the palette opens with that letter, like GNOME or Launchpad.
-        // Digits stay free for the 1–4 menu keys; space and arrows still scroll.
+        // Digits stay free for the 1–5 menu keys; space and arrows still scroll.
         e.preventDefault();
         open(e.key);
       }

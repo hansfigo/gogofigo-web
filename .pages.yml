@@ -14,6 +14,12 @@ media:
     output: /src/assets/projects
     rename: safe
     extensions: [jpg, jpeg, png, webp]
+  - name: blog
+    label: Blog images
+    input: public/images/blog
+    output: /images/blog
+    rename: safe
+    extensions: [jpg, jpeg, png, webp, gif]
   - name: music
     label: Music files
     input: public/music
@@ -102,12 +108,13 @@ content:
       sort: order
     fields:
       - { name: title, label: Title, type: string, required: true }
-      - { name: year, label: Year, type: string, required: true }
-      - { name: summary, label: Summary, type: string, required: true, description: One short line. }
-      - { name: role, label: Role, type: string }
+      - { name: summary, label: Tagline, type: string, required: true, description: One short line under the title. }
+      - { name: year, label: Year, type: string, required: true, description: "Short, for lists. For example 2025 or 2025 – now." }
+      - { name: period, label: Period, type: string, description: "Optional, for the project page. For example Oct 2024 – Dec 2025." }
+      - { name: role, label: My role, type: string }
       - { name: team, label: Team, type: string }
-      - { name: stack, label: Tools used, type: string }
-      - { name: result, label: Result, type: string }
+      - { name: stack, label: Stack, type: string }
+      - { name: tags, label: Tags, type: string, description: "Comma separated, for example backend, ai, hackathon." }
       - { name: order, label: Order, type: number, description: Lower numbers show first. }
       - name: links
         label: Links
@@ -116,16 +123,61 @@ content:
         fields:
           - { name: label, label: Name, type: string, required: true }
           - { name: href, label: Link, type: string, required: true }
+      - { name: problem, label: Problem, type: text, description: "**bold** works. A blank line starts a new paragraph." }
+      - { name: did, label: What I did, type: text, description: "**bold** works. A blank line starts a new paragraph." }
+      - { name: teamwork, label: The rest of the team, type: text, description: Who did what. Leave empty for solo work. }
+      - { name: results, label: Results, type: string, list: true, description: One result per item. }
+      - name: journey
+        label: Journey
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{date}: {title}"
+        description: Steps in order, oldest first.
+        fields:
+          - { name: date, label: Date, type: string, required: true, description: "For example 3 Jun 2025." }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: detail, label: Detail, type: string }
+          - { name: evidence, label: Evidence, type: string, description: "Optional. A link like devpost.com/… becomes clickable." }
       - name: images
         label: Images
         type: object
         list: true
-        required: true
-        description: The first image is the cover.
+        description: Optional. The first image is used when the page is shared.
         fields:
           - { name: image, label: Image, type: image, required: true, options: { media: projects } }
           - { name: alt, label: Alt text, type: text, required: true }
-      - { name: body, label: Story, type: text, required: true }
+      - { name: body, label: Deep dive, type: rich-text, description: Optional. Longer technical story, shown near the end., options: { format: markdown, media: projects } }
+
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: date
+      order: desc
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - { name: description, label: Description, type: string, description: Optional, one line. Shown under the title and in link previews. }
+      - { name: draft, label: Draft, type: boolean, default: false, description: Drafts are not on the live site. }
+      - name: body
+        label: Post
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+          media: blog
 
   - name: tracks
     label: Music

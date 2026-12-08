@@ -5,9 +5,10 @@ import Smiley from '../components/Smiley.astro';
 import { site } from '../config/site';
 import { getProjects, getTracks } from '../lib/projects';
 import { getWorks } from '../lib/works';
-import { projectRows, trackRows, workRows } from '../lib/rows';
+import { getPosts } from '../lib/blog';
+import { postRows, projectRows, trackRows, workRows } from '../lib/rows';
 
-const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), getTracks()]);
+const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWorks(), getTracks(), getPosts()]);
 ---
 
 <Base image={works[0]?.data.image} imageAlt={works[0]?.data.alt}>
@@ -34,6 +35,8 @@ const [projects, works, tracks] = await Promise.all([getProjects(), getWorks(), 
         { label: 'Software', href: '/software', rows: projectRows(projects) },
         { label: 'Art', href: '/art', rows: workRows(works) },
         { label: 'Music', href: '/music', rows: trackRows(tracks) },
+        // Latest three posts, once there are any.
+        ...(posts.length ? [{ label: 'Blog', href: '/blog', rows: postRows(posts.slice(0, 3)) }] : []),
       ]}
     />
   </div>

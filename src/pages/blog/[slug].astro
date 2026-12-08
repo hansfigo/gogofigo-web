@@ -1,0 +1,181 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, postDate, type Post } from '../../lib/blog';
+
+export const getStaticPaths = (async () =>
+  (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { title, date, description, draft } = post.data;
+const { Content } = await render(post);
+// Reading time at about 200 words a minute.
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).filter(Boolean).length / 200));
+---
+
+<Base title={title} description={description ?? title} type="article">
+  <article class="post container">
+    <header>
+      <p class="meta">
+        <time datetime={date.toISOString()}>{postDate(date)}</time>
+        <span>{minutes} min read</span>
+        {draft && <span>draft</span>}
+      </p>
+      <h1>{title}</h1>
+      {description && <p class="lede">{description}</p>}
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+  <p class="back container"><a href="/blog"><span aria-hidden="true">←</span> Blog</a></p>
+</Base>
+
+<style>
+  .post {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* wide code blocks scroll instead of widening the page */
+    gap: var(--space-7);
+    padding-top: var(--space-7);
+  }
+
+  header,
+  .prose {
+    max-width: 40rem;
+  }
+
+  header {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .lede {
+    color: var(--gray-5);
+  }
+
+  /* Markdown body. Plain terminal look: no colour, headings as prompts, code in a dark box. */
+  .prose {
+    line-height: 1.7;
+  }
+
+  .prose :global(* + *) {
+    margin-top: var(--space-4);
+  }
+
+  .prose :global(:is(h2, h3)) {
+    margin-top: var(--space-7);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .prose :global(h2::before) {
+    content: '## ';
+    color: var(--gray-4);
+  }
+
+  .prose :global(h3::before) {
+    content: '### ';
+    color: var(--gray-4);
+  }
+
+  .prose :global(:is(h2, h3) + *) {
+    margin-top: var(--space-3);
+  }
+
+  .prose :global(strong) {
+    font-weight: 500;
+  }
+
+  .prose :global(:is(ul, ol)) {
+    padding-left: 2ch;
+  }
+
+  .prose :global(li + li) {
+    margin-top: var(--space-1);
+  }
+
+  .prose :global(ul > li::marker) {
+    content: '- ';
+    color: var(--gray-4);
+  }
+
+  .prose :global(ol > li::marker) {
+    color: var(--gray-4);
+  }
+
+  .prose :global(blockquote) {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--gray-4);
+    color: var(--gray-5);
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    background: var(--hairline);
+    font-size: 0.9em;
+  }
+
+  .prose :global(pre) {
+    padding: var(--space-4);
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    background: #000;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .prose :global(pre code) {
+    font-size: inherit;
+  }
+
+  .prose :global(hr) {
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    margin-block: var(--space-7);
+  }
+
+  .prose :global(img) {
+    margin-block: var(--space-6);
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .prose :global(:is(th, td)) {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: 1px solid var(--hairline);
+    text-align: left;
+  }
+
+  .back {
+    margin-top: var(--space-8);
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  .back a {
+    display: inline-block;
+    padding-block: var(--space-3);
+    text-decoration: none;
+  }
+</style>
