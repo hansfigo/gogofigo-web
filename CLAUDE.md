@@ -24,7 +24,7 @@ npm run preview   # serve dist/ locally
 src/
   config/site.ts        code-side settings (name, URL, analytics token, nav); re-exports
                         settings.json as bio, socials, commission, site.email/tagline
-  data/settings.json    CMS-edited: tagline, bio, email, socials, commission (open, VGen URL, tiers)
+  data/settings.json    CMS-edited: tagline, bio, awards, email, socials, commission (open, VGen URL, tiers)
   content.config.ts     schemas for the works, events, projects and tracks collections
   content/works/<slug>.md  one file per work; file name = URL slug
   assets/works/         work images (Pages CMS media folder)

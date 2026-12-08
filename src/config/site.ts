@@ -38,6 +38,11 @@ export const nav = [
 
 export const socials: SocialLink[] = settings.socials.filter((s) => s.label && s.href);
 
+export type Award = { title: string; org?: string; year?: string; link?: string };
+
+// Newest first, as written in the CMS (Settings → Awards).
+export const awards: Award[] = (settings.awards ?? []).filter((a) => a.title);
+
 export const commission = {
   open: settings.commission.open,
   vgenUrl: settings.commission.vgenUrl, // TODO in settings.json

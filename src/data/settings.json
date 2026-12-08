@@ -23,6 +23,68 @@
     "I’ve built web, backend and mobile apps for 2+ years. I was usually the one deploying them too, mostly simple stuff, Google Cloud, Koyeb and my own VPS with Docker. Now I’m learning CI/CD, infrastructure as code and AWS hands-on.",
     "I’m currently at Apple Developer Academy Jakarta. I also paint and make music."
   ],
+  "awards": [
+    {
+      "title": "Top 1, Apple Developer Academy Jakarta game jam",
+      "org": "Very Disco Game Jam (Sillyvator)",
+      "year": "2026",
+      "link": "/software/sillyvator"
+    },
+    {
+      "title": "4th out of 42 games, all Apple Developer Academies",
+      "org": "Very Disco Game Jam (Sillyvator)",
+      "year": "2026",
+      "link": "/software/sillyvator"
+    },
+    {
+      "title": "Top 20, GameSeed 2026",
+      "org": "Pitched Where Kites Fly",
+      "year": "2026",
+      "link": ""
+    },
+    {
+      "title": "1st Place, Connecting Cultures track",
+      "org": "Garuda Hacks 6.0 (Waris.in)",
+      "year": "2025",
+      "link": "/software/warisin"
+    },
+    {
+      "title": "Best Culture Impact Hack",
+      "org": "Indonesian Heritage Society, Garuda Hacks 6.0 (Waris.in)",
+      "year": "2025",
+      "link": "/software/warisin"
+    },
+    {
+      "title": "1st Place, Software Development",
+      "org": "GENETIC, USM Semarang (Seimbang.in)",
+      "year": "2025",
+      "link": "/software/seimbangin"
+    },
+    {
+      "title": "3rd Place, Software Development",
+      "org": "ITFest Paramadina Vol. 5 (Seimbang.in)",
+      "year": "2025",
+      "link": "/software/seimbangin"
+    },
+    {
+      "title": "3rd Runner-up, Software Development",
+      "org": "UNITY UNY #13 (Seimbang.in)",
+      "year": "2025",
+      "link": "/software/seimbangin"
+    },
+    {
+      "title": "1st Place, Information System",
+      "org": "GEMASI AMIKOM",
+      "year": "2024",
+      "link": ""
+    },
+    {
+      "title": "Top 50 out of 644 capstone products",
+      "org": "Bangkit Academy 2024 Batch 2 (Seimbang.in)",
+      "year": "2024",
+      "link": "/software/seimbangin"
+    }
+  ],
   "email": "hellogogofigo@gmail.com",
   "socials": [
     {

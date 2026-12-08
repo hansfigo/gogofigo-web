@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { bio, site, socials } from '../config/site';
+import { awards, bio, site, socials } from '../config/site';
 import { getEvents, formatEventDate } from '../lib/events';
 
 const { upcoming, past } = await getEvents();
@@ -14,6 +14,23 @@ const { upcoming, past } = await getEvents();
     </div>
 
     <dl class="rows">
+      {
+        awards.length > 0 && (
+          <div class="row" id="awards">
+            <dt>Awards</dt>
+            <dd>
+              <ul class="awards">
+                {awards.map((a) => (
+                  <li>
+                    {a.link ? <a href={a.link}>{a.title}</a> : <span>{a.title}</span>}
+                    <span class="muted">{[a.org, a.year].filter(Boolean).join(', ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )
+      }
       <div class="row">
         <dt>Contact</dt>
         <dd>
@@ -123,6 +140,19 @@ const { upcoming, past } = await getEvents();
 
   .upcoming {
     display: grid;
+  }
+
+  .awards {
+    gap: var(--space-3);
+  }
+
+  .awards li {
+    display: grid;
+  }
+
+  .awards a {
+    text-decoration: underline;
+    text-decoration-color: var(--gray-4);
   }
 
   .now {

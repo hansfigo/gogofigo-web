@@ -289,6 +289,19 @@ content:
         type: text
         list: true
         description: One paragraph per item. Keep it short.
+      - name: awards
+        label: Awards
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{year}: {title}"
+        description: Shown on the Info page, in this order (newest first).
+        fields:
+          - { name: title, label: Award, type: string, required: true, description: "For example 1st Place, Software Development." }
+          - { name: org, label: Event or organizer, type: string, description: "For example GENETIC, USM Semarang (Seimbang.in)." }
+          - { name: year, label: Year, type: string }
+          - { name: link, label: Link, type: string, description: "Optional. A project page like /software/seimbangin, or a full URL." }
       - name: email
         label: Email
         type: string
