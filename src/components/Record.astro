@@ -1,0 +1,13 @@
+---
+// Stand-in for a song without a cover: a record drawn in dithered dots, like the smiley on Home.
+import { RECORD_SIZE, recordPath } from '../lib/record';
+---
+
+<svg viewBox={`0 0 ${RECORD_SIZE} ${RECORD_SIZE}`} aria-hidden="true"><path d={recordPath()} fill="currentColor"></path></svg>
+
+<style>
+  svg {
+    width: 100%;
+    background: var(--gray-1);
+  }
+</style>

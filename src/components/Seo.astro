@@ -8,17 +8,21 @@ interface Props {
   description?: string;
   image?: ImageMetadata;
   imageAlt?: string;
-  type?: 'website' | 'article';
+  type?: 'website' | 'article' | 'music.song';
+  /** Ready-made 1200×630 link preview (pages/og), used instead of `image`. */
+  card?: string;
   noindex?: boolean;
 }
 
-const { title, description = site.description, image, imageAlt, type = 'website', noindex = false } = Astro.props;
+const { title, description = site.description, image, imageAlt, card, type = 'website', noindex = false } = Astro.props;
 
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — software, art and music`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 
 let ogImage: string | undefined;
-if (image) {
+if (card) {
+  ogImage = new URL(card, Astro.site ?? site.url).href;
+} else if (image) {
   const og = await getImage({ src: image, width: 1200, format: 'jpg', quality: 80 });
   ogImage = new URL(og.src, Astro.site ?? site.url).href;
 }
@@ -36,6 +40,9 @@ if (image) {
 <meta property="og:url" content={canonical} />
 <meta property="og:locale" content="en_US" />
 {ogImage && <meta property="og:image" content={ogImage} />}
+{card && <meta property="og:image:type" content="image/jpeg" />}
+{card && <meta property="og:image:width" content="1200" />}
+{card && <meta property="og:image:height" content="630" />}
 {ogImage && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 
 <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />

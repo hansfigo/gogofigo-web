@@ -94,15 +94,20 @@ const blog = defineCollection({
 });
 
 const tracks = defineCollection({
-  // Audio files live in public/music/.
+  // One file per song. The file name is the URL: /music/<slug>. Audio in public/music/, covers in src/assets/covers/.
   loader: glob({ pattern: '*.md', base: './src/content/tracks' }),
-  schema: z.object({
-    title: z.string(),
-    year: z.coerce.number().int(),
-    length: z.coerce.string(),
-    audio: z.string().startsWith('/'),
-    order: optional(z.coerce.number()),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      year: z.coerce.number().int(),
+      length: z.coerce.string(),
+      audio: z.string().startsWith('/'),
+      /** Square. Without one the player draws a dotted record. */
+      cover: optional(image()),
+      /** One line per row, "[mm:ss.xx] words" (LRC). See lib/lyrics.ts. */
+      lyrics: optional(z.string()),
+      order: optional(z.coerce.number()),
+    }),
 });
 
 export const collections = { works, events, projects, tracks, blog };

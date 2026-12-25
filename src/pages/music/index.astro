@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import TermList from '../../components/TermList.astro';
+import { getTracks } from '../../lib/projects';
+import { trackRows } from '../../lib/rows';
+
+const tracks = await getTracks();
+---
+
+<Base title="Music" description="Music by Figo." card="/og/music.jpg" imageAlt="Music by gogofigo">
+  <div class="page container">
+    <h1 class="visually-hidden">Music</h1>
+    <TermList groups={[{ label: 'Music', rows: trackRows(tracks) }]} />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: calc(var(--nav-height) + var(--space-6));
+  }
+</style>

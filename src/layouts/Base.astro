@@ -5,6 +5,7 @@ import Seo from '../components/Seo.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Palette from '../components/Palette.astro';
+import MiniPlayer from '../components/MiniPlayer.astro';
 import { site } from '../config/site';
 import '../styles/global.css';
 
@@ -13,7 +14,9 @@ interface Props {
   description?: string;
   image?: ImageMetadata;
   imageAlt?: string;
-  type?: 'website' | 'article';
+  type?: 'website' | 'article' | 'music.song';
+  /** Ready-made 1200×630 link preview (pages/og), used instead of `image`. */
+  card?: string;
   noindex?: boolean;
 }
 
@@ -64,6 +67,7 @@ const pageFade = {
       <slot />
     </main>
     <Footer />
+    <MiniPlayer />
     <Palette />
   </body>
 </html>

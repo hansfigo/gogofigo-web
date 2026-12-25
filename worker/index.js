@@ -11,6 +11,8 @@ export default {
 
     const out = new Headers(asset.headers);
     out.set('Accept-Ranges', 'bytes');
+    // Set here, not in _headers: /music/* there would also cache the song pages.
+    out.set('Cache-Control', 'public, max-age=86400');
     const match = /^bytes=(\d*)-(\d*)$/.exec(range ?? '');
     if (request.method !== 'GET' || !match || (!match[1] && !match[2])) {
       return new Response(asset.body, { status: asset.status, headers: out });

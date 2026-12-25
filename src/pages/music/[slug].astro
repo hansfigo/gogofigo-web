@@ -1,0 +1,392 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PlayIcon from '../../components/PlayIcon.astro';
+import Record from '../../components/Record.astro';
+import SkipIcon from '../../components/SkipIcon.astro';
+import { getTracks, trackUrl, type Track } from '../../lib/projects';
+import { parseLyrics } from '../../lib/lyrics';
+
+export const getStaticPaths = (async () => {
+  const tracks = await getTracks();
+  return tracks.map((track, i) => ({
+    params: { slug: track.id },
+    props: {
+      track,
+      tracks,
+      prev: tracks[(i - 1 + tracks.length) % tracks.length]!,
+      next: tracks[(i + 1) % tracks.length]!,
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  track: Track;
+  tracks: Track[];
+  prev: Track;
+  next: Track;
+}
+
+const { track, tracks, prev, next } = Astro.props;
+const { title, year, length, cover } = track.data;
+const lyrics = parseLyrics(track.data.lyrics);
+// A long intro gets its own row, lit from the start, so it is clear that the lyrics follow the song.
+if ((lyrics[0]?.at ?? 0) > 3) lyrics.unshift({ at: 0, text: '', verse: false });
+const DOTS = '.'.repeat(12);
+---
+
+<Base title={title} description={`${title} (${year}), a song by gogofigo.`} card={`/og/music-${track.id}.jpg`} imageAlt={`${title} by gogofigo`} type="music.song">
+  <!-- Buttons, time and lyrics are run by scripts/player.ts. -->
+  <article class:list={['song container', lyrics.length ? 'has-lyrics' : 'no-lyrics']} data-player={track.id} data-title={title}>
+    <div class="deck">
+      <div class="cover">
+        {
+          cover ? (
+            <Image src={cover} alt={`Cover of ${title}`} widths={[360, 720, 1080]} sizes="(min-width: 64rem) 26rem, 20rem" loading="eager" fetchpriority="high" />
+          ) : (
+            <Record />
+          )
+        }
+      </div>
+      <div class="panel">
+        <h1>{title}</h1>
+        <p class="meta">{year}</p>
+        <input class="range" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the song" data-range disabled />
+        <p class="times"><span data-now>0:00</span><span>{length}</span></p>
+        <div class="controls">
+          <a href={trackUrl(prev)} data-skip="-1" aria-label={`Previous: ${prev.data.title}`}><SkipIcon back /></a>
+          <button type="button" class="toggle" data-toggle aria-label={`Play ${title}`}><PlayIcon /></button>
+          <a href={trackUrl(next)} data-skip="1" aria-label={`Next: ${next.data.title}`}><SkipIcon /></a>
+        </div>
+        <p class="error" role="status" data-error></p>
+      </div>
+    </div>
+    {
+      lyrics.length === 0 && (
+        <ol class="songs" aria-label="All songs">
+          {tracks.map((t) => (
+            <li>
+              <a href={trackUrl(t)} data-song={t.id} aria-current={t.id === track.id ? 'page' : undefined}>
+                <span>{t.data.title}</span>
+                <span class="length">{t.data.length}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    {
+      lyrics.length > 0 && (
+        <section class="lyrics" aria-label="Lyrics" tabindex="0" data-lyrics>
+          {lyrics.map(({ at, text, verse }, i) =>
+            at === undefined ? (
+              <p class:list={['line', { verse }]}>{text}</p>
+            ) : text ? (
+              <button type="button" class:list={['line', { verse }]} data-at={at}>
+                {text}
+              </button>
+            ) : lyrics[i + 1]?.at !== undefined ? (
+              // No singing: the dots fill up until the next line starts.
+              <button
+                type="button"
+                class="line wait"
+                data-at={at}
+                data-until={lyrics[i + 1]!.at}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
+                <span data-solo={i > 0 || undefined}>{i === 0 ? 'intro' : 'solo'}</span> <span class="dots" data-dots={DOTS} aria-hidden="true">{DOTS}</span>
+              </button>
+            ) : (
+              <span class="rest" data-at={at} />
+            ),
+          )}
+        </section>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .song {
+    display: grid;
+    gap: var(--space-5);
+    padding-top: calc(var(--nav-height) + var(--space-4));
+  }
+
+  .deck {
+    display: grid;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  /* With lyrics, phones get a smaller cover so the line being sung stays on the first screen. */
+  .cover {
+    width: min(100%, 44dvh);
+  }
+
+  .has-lyrics .cover {
+    width: min(100%, 28dvh);
+  }
+
+  .no-lyrics .cover {
+    width: min(100%, 36dvh);
+  }
+
+  .cover :global(img) {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+  }
+
+  .meta,
+  .times {
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  .times {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .range {
+    display: block;
+    width: 100%;
+    height: 32px;
+    margin: var(--space-2) 0 0;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    --line: linear-gradient(90deg, var(--fg) var(--done, 0%), var(--gray-3) var(--done, 0%));
+  }
+
+  .range:disabled {
+    cursor: default;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--line);
+  }
+
+  .range::-moz-range-track {
+    height: 4px;
+    background: var(--line);
+  }
+
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 16px;
+    margin-top: -6px;
+    background: var(--fg);
+  }
+
+  .range::-moz-range-thumb {
+    width: 12px;
+    height: 16px;
+    border: 0;
+    border-radius: 0;
+    background: var(--fg);
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .controls > * {
+    display: grid;
+    place-items: center;
+    height: 52px;
+    border: 1px solid var(--gray-3);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .controls .toggle {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .error {
+    margin-top: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .error:empty {
+    display: none;
+  }
+
+  .lyrics {
+    position: relative;
+    max-height: 50dvh;
+    padding-bottom: 34dvh; /* room for the last lines to scroll up into view */
+    margin-inline: calc(var(--space-3) * -1);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-3) transparent;
+  }
+
+  .line {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    font-size: 1rem;
+    line-height: var(--leading-snug);
+    text-align: left;
+    color: var(--gray-5);
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .line:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .verse {
+    margin-top: var(--space-5);
+  }
+
+  .dots {
+    position: relative;
+    font-weight: 800;
+    color: var(--gray-4);
+  }
+
+  .wait[aria-current] .dots {
+    color: rgb(5 8 11 / 0.35);
+  }
+
+  /* The filled dots lie on top, cut off at --fill characters. */
+  .wait[aria-current] .dots::after {
+    content: attr(data-dots);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--fill, 0) * 1ch);
+    overflow: hidden;
+    color: var(--bg);
+  }
+
+  .rest {
+    display: block;
+    height: var(--space-5);
+  }
+
+  /* Songs without lyrics list all songs there instead, this one lit. */
+  .songs {
+    width: 100%;
+    max-width: 26rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .songs a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 44px;
+    margin-inline: calc(var(--space-3) * -1);
+    padding-inline: var(--space-3);
+    color: var(--gray-5);
+    text-decoration: none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .length {
+    font-size: var(--text-xs);
+  }
+
+  .songs a[aria-current] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* The line being sung: a solid bar, like the cursor in the lists. */
+  .line[aria-current] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button.line:not([aria-current]):hover {
+      color: var(--fg);
+    }
+
+    .songs a:not([aria-current]):hover {
+      color: var(--fg);
+    }
+
+    .controls a:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .toggle:hover {
+      opacity: 0.85;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .song {
+      padding-top: calc(var(--nav-height) + var(--space-6));
+    }
+
+    .has-lyrics {
+      grid-template-columns: 26rem minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .has-lyrics .cover {
+      width: min(100%, 52dvh);
+    }
+
+    /* Without lyrics: cover on the left, controls at its top right, songs at its bottom right. */
+    .no-lyrics {
+      grid-template-columns: max(20rem, min(27rem, 60dvh)) minmax(0, 36rem);
+      grid-template-rows: auto 1fr;
+      gap: var(--space-5) var(--space-8);
+    }
+
+    .no-lyrics .deck {
+      display: contents;
+    }
+
+    .no-lyrics .cover {
+      grid-row: 1 / 3;
+      width: 100%;
+    }
+
+    .no-lyrics .songs {
+      grid-column: 2;
+      align-self: end;
+      max-width: none;
+    }
+
+    .line {
+      font-size: var(--text-lg);
+    }
+
+    /* As tall as the left side; the lyrics scroll inside. */
+    .lyrics {
+      height: 0;
+      min-height: 100%;
+      max-height: none;
+      padding-bottom: 0;
+    }
+  }
+</style>

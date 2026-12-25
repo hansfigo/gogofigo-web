@@ -1,0 +1,97 @@
+---
+// Bar at the bottom of the screen while a song is loaded and you are not on its own page.
+// Also carries the song list for scripts/player.ts. Hidden until a song is played.
+import { getImage } from 'astro:assets';
+import PlayIcon from './PlayIcon.astro';
+import SkipIcon from './SkipIcon.astro';
+import { getTracks, trackUrl } from '../lib/projects';
+
+const songs = await Promise.all(
+  (await getTracks()).map(async (t) => ({
+    id: t.id,
+    title: t.data.title,
+    href: trackUrl(t),
+    audio: t.data.audio,
+    // For the phone's lock screen.
+    cover: t.data.cover && (await getImage({ src: t.data.cover, width: 512, height: 512, format: 'jpg' })).src,
+  })),
+);
+---
+
+<section class="mini" aria-label="Music player" data-mini={JSON.stringify(songs)} hidden>
+  <div class="container">
+    <button type="button" data-toggle><PlayIcon /></button>
+    <a data-title href="/music"></a>
+    <span class="now" data-now>0:00</span>
+    <button type="button" data-skip="1" aria-label="Next song"><SkipIcon /></button>
+    <button type="button" data-close aria-label="Close player">×</button>
+  </div>
+</section>
+
+<style>
+  .mini {
+    position: sticky;
+    bottom: 0;
+    z-index: 50;
+    border-top: 1px solid var(--gray-4);
+    background: var(--bg);
+    font-size: var(--text-sm);
+  }
+
+  .mini[hidden] {
+    display: none;
+  }
+
+  .container {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 48px;
+  }
+
+  button:first-child {
+    margin-left: -14px;
+  }
+
+  button:last-child {
+    margin-right: -14px;
+    font-size: var(--text-lg);
+    color: var(--gray-5);
+  }
+
+  a {
+    flex: 1;
+    overflow: hidden;
+    line-height: 48px;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .now {
+    font-size: var(--text-xs);
+    color: var(--gray-5);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/player';
+</script>

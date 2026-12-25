@@ -10,4 +10,5 @@ const byOrder = (a: Project | Track, b: Project | Track) =>
 export const getProjects = async (): Promise<Project[]> => (await getCollection('projects')).sort(byOrder);
 export const getTracks = async (): Promise<Track[]> => (await getCollection('tracks')).sort(byOrder);
 
+export const trackUrl = (track: Track) => `/music/${track.id}`;
 export const projectUrl = (project: Project) => `/software/${project.id}`;

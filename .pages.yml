@@ -26,6 +26,12 @@ media:
     output: /music
     rename: safe
     extensions: [mp3]
+  - name: covers
+    label: Song covers
+    input: src/assets/covers
+    output: /src/assets/covers
+    rename: safe
+    extensions: [jpg, jpeg, png, webp]
 
 content:
   - name: works
@@ -194,6 +200,11 @@ content:
       - { name: year, label: Year, type: number, required: true }
       - { name: length, label: Length, type: string, required: true, description: "For example 1:54" }
       - { name: audio, label: MP3 file, type: file, required: true, options: { media: music } }
+      - { name: cover, label: Cover, type: image, description: "Optional, square, 1000px or more.", options: { media: covers } }
+      - name: lyrics
+        label: Lyrics
+        type: text
+        description: "Optional. One line per row, with its start time in front: [01:04.50] words. Empty row = new verse. A time with no words = the singing stops. Without times the lyrics still show, but do not follow the song."
       - { name: order, label: Order, type: number }
       - { name: body, label: Notes, type: text, hidden: true }
 

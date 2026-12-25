@@ -30,24 +30,27 @@ src/
   assets/works/         work images (Pages CMS media folder)
   content/events/       one .md per event
   content/projects/     one .md per software project (images in assets/projects/)
-  content/tracks/       one .md per song (MP3 in public/music/)
+  content/tracks/       one .md per song; file name = URL (/music/<slug>). MP3 in public/music/, cover in assets/covers/
   content/blog/         one .md per post; file name = URL (/blog/<slug>). Images in public/images/blog/
   lib/works.ts          getWorks(), getFeaturedWorks(), workUrl(), mediumLabel
-  lib/projects.ts       getProjects(), getTracks(), projectUrl()
+  lib/projects.ts       getProjects(), getTracks(), projectUrl(), trackUrl()
+  lib/lyrics.ts         reads timed lyrics (LRC) from a track's `lyrics` field
   lib/blog.ts           getPosts() (newest first, drafts only in dev), postUrl(), postDate()
   lib/rich.ts           **bold** + blank-line paragraphs for CMS text fields (escaped)
   lib/events.ts         getEvents() → { upcoming, past }, formatEventDate()
   layouts/Base.astro    <head>, SEO, nav, footer, client router, page transition
-  components/           TermList (terminal list), Nav, Footer, Seo, WorkImage, TrackList, GalleryFilter,
-                        Placeholder. Unused since the terminal design: CubeField, Monolith, WorkCard,
+  components/           TermList (terminal list), Nav, Footer, Seo, WorkImage, GalleryFilter, Placeholder,
+                        MiniPlayer (bottom bar), Record (dotted stand-in cover), PlayIcon, SkipIcon. Unused since the terminal design: CubeField, Monolith, WorkCard,
                         WorkGrid, Lightbox, ProjectCard, ProjectGrid
   lib/rows.ts           turns works, projects and tracks into TermList rows
+  pages/og/             link preview cards (1200×630 JPG) for /music and each song, drawn by lib/card.ts at build time
   pages/dither/         black-and-white thumbnails of works, made at build time
+  scripts/player.ts     the one audio player; keeps playing across pages, runs the song page and MiniPlayer
   scripts/motion.ts     GSAP setup, shared easing, reduced-motion check
   scripts/reveal.ts     square-tile reveal for work images (imported by WorkGrid)
   styles/tokens.css     design tokens + @font-face
   styles/global.css     reset, base type, utilities (.container .label .button .section …)
-  pages/                index (software, art, music, latest posts), software/, blog/, art (all work + filter), music, work/[slug], info (bio, contact, events),
+  pages/                index (software, art, music, latest posts), software/, blog/, art (all work + filter), music/ (list + player page per song), work/[slug], info (bio, contact, events),
                         commission, links (link-in-bio), 404
                         /gallery, /about, /events redirect (public/_redirects only; duplicating
                         them in astro.config.ts breaks the Cloudflare deploy)
@@ -72,7 +75,8 @@ match, Esc (always at once) or a tap outside closes. Blinking block cursors appe
 the palette's Find box.
 Photos: lists show only a small dithered black-and-white thumbnail (pages/dither/[slug].png.ts, made with
 sharp at build time, 96px, pale blue pixels on transparent). Full colour appears only on a work's own page.
-Home introduces Figo (under the tagline: GitHub, LinkedIn, the other socials and email, from settings.json): software first, then art, then music. Above the name, a boot line
+Home introduces Figo (under the tagline: GitHub, LinkedIn, the other socials and email, from settings.json): software first, then art, then music. The intro fills most of the first screen; the Software heading and about two rows
+always peek in below it (Figo 2026-12-25: not everything at once, but show there is more). Above the name, a boot line
 `> boot figo.sys ........ ok` fills its dots in about half a second, once per visit (sessionStorage). It is
 decorative and never hides content; it is not a loading screen (still no intro loader).
 Beside the name sits a 3D smiley ball in dithered dots (components/Smiley.astro, canvas, no library):
@@ -151,6 +155,17 @@ draft: false             # true = only in npm run dev
 
 Markdown here. Code blocks stay one colour (syntax highlighting is off on purpose).
 ```
+
+## Songs
+
+`/music/<slug>` is a player page: cover, position, prev/play/next, lyrics that follow the song. Other pages show
+the MiniPlayer bar while a song is loaded. A song that ends starts the next one; the last one stops.
+While the MP3 is still downloading the button and time say so; a broken download shows a message and picks up again
+from the same spot on play, or by itself when the phone is back online.
+`lyrics` in the track file is LRC, one line per row: `[01:04.50] words`. Empty row = new verse, a time with no
+words = the singing stops: that row (and a long intro, added by itself) shows dots that fill until the next line. Solo rows get a random text from `SOLO` in scripts/player.ts. Without times the lyrics show but do not follow. No `cover` = the dotted record. No `lyrics` = the list of all songs takes their place.
+The words must match the MP3 in `public/music/`: check them again when replacing a mix.
+Cache rules for the MP3s are in `worker/index.js`, not `_headers` (`/music/*` there would also match the pages).
 
 ## Adding an event
 

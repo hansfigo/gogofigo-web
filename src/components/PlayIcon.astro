@@ -1,0 +1,42 @@
+---
+// Play, or pause while the parent button has the class "playing". Three blinking squares while it
+// also has "loading" (the song is still downloading; pressing it still pauses).
+---
+
+<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+  <path class="play" d="M3 1l11 7-11 7z"></path>
+  <path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"></path>
+  <g class="wait"><path d="M0 6h4v4H0z"></path><path d="M6 6h4v4H6z"></path><path d="M12 6h4v4h-4z"></path></g>
+</svg>
+
+<style>
+  .pause,
+  .wait,
+  :global(.playing.loading) > svg .pause,
+  :global(.playing) > svg .play {
+    display: none;
+  }
+
+  :global(.playing:not(.loading)) > svg .pause,
+  :global(.playing.loading) > svg .wait {
+    display: block;
+  }
+
+  .wait path {
+    animation: wait 0.9s steps(1) infinite;
+  }
+
+  .wait path:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .wait path:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes wait {
+    50% {
+      opacity: 0.25;
+    }
+  }
+</style>

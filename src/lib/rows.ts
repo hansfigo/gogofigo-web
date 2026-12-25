@@ -1,6 +1,6 @@
 // Turns content into rows for the terminal list (components/TermList.astro).
 import type { TermRow } from '../components/TermList.astro';
-import { projectUrl, type Project, type Track } from './projects';
+import { projectUrl, trackUrl, type Project, type Track } from './projects';
 import { workUrl, type Work } from './works';
 import { postDate, postUrl, type Post } from './blog';
 
@@ -21,7 +21,7 @@ export const workRows = (works: Work[]): TermRow[] =>
   }));
 
 export const trackRows = (tracks: Track[]): TermRow[] =>
-  tracks.map((t) => ({ title: t.data.title, href: `/music#${t.id}`, meta: t.data.length }));
+  tracks.map((t) => ({ title: t.data.title, href: trackUrl(t), meta: t.data.length }));
 
 export const postRows = (posts: Post[]): TermRow[] =>
   posts.map((p) => ({ title: p.data.title, href: postUrl(p), meta: postDate(p.data.date) }));
