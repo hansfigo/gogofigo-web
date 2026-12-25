@@ -55,14 +55,28 @@ const [projects, works, tracks, posts] = await Promise.all([getProjects(), getWo
     padding-top: calc(var(--nav-height) + var(--space-6));
   }
 
+  /* The intro gets the first screen, minus what lies around it (menu, gaps) and a peek at the list:
+     the Software heading and about two rows, so it is clear that there is more below. */
   header {
     display: flex;
     align-items: center;
     gap: var(--space-5);
+    min-height: min(100svh - 16rem, 36rem);
+  }
+
+  @media (max-width: 40rem) {
+    header {
+      min-height: min(100svh - 19rem, 30rem);
+    }
+  }
+
+  /* Clear breaks between Software, Art, Music and Blog. */
+  .home :global(.term) {
+    gap: var(--space-8);
   }
 
   h1 {
-    font-size: var(--text-xl);
+    font-size: var(--text-2xl);
     font-weight: 500;
   }
 
